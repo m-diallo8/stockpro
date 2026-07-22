@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f8fafc; margin: 0; padding: 0; }
+        .container { max-width: 600px; margin: 20px auto; background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .header { background: #2563eb; color: #fff; padding: 30px; text-align: center; }
+        .header h1 { margin: 0; font-size: 24px; }
+        .content { padding: 30px; }
+        .footer { background: #f1f5f9; padding: 15px; text-align: center; font-size: 12px; color: #64748b; }
+        .btn { display: inline-block; padding: 12px 24px; background: #2563eb; color: #fff; text-decoration: none; border-radius: 8px; margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Facture {{ invoice.invoice_number }}</h1>
+        </div>
+        <div class="content">
+            <p>Bonjour {{ invoice.customer.full_name }},</p>
+            <p>Veuillez trouver ci-joint votre facture <strong>{{ invoice.invoice_number }}</strong> d'un montant de <strong>{{ invoice.total_amount|floatformat:0 }} FCFA</strong>.</p>
+            <p>Date d'échéance : <strong>{{ invoice.due_date|date:"d/m/Y" }}</strong></p>
+            <a href="#" class="btn">Voir la facture en ligne</a>
+            <p style="margin-top:20px;">Merci de votre confiance !</p>
+            <p>L'équipe STOCKPRO</p>
+        </div>
+        <div class="footer">
+            STOCKPRO - Logiciel de gestion de stock<br>
+            Cet email a été envoyé automatiquement.
+        </div>
+    </div>
+</body>
+</html>

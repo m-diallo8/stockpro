@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+{% load currency_tags %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">{{ employee.user.get_full_name }}</h2>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'dashboard:index' %}">Accueil</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'hr:employee_list' %}">Employés</a></li>
+                    <li class="breadcrumb-item active">{{ employee.user.get_full_name }}</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Infos personnelles -->
+        <div class="col-lg-4 mb-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body text-center p-4">
+                    <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3" style="width:100px;height:100px;font-size:2.5rem;">
+                        {{ employee.user.get_full_name|first|upper }}
+                    </div>
+                    <h4>{{ employee.user.get_full_name }}</h4>
+                    <p class="text-muted">{{ employee.position|default:"Poste non défini" }}</p>
+                    <span class="badge bg-success fs-6">{{ employee.get_status_display }}</span>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm mt-3">
+                <div class="card-header"><h6><i class="bi bi-info-circle me-2"></i>Informations</h6></div>
+                <div class="card-body">
+                    <p><strong>Matricule :</strong> <code>{{ employee.employee_id }}</code></p>
+                    <p><strong>Département :</strong> {{ employee.department|default:"-" }}</p>
+                    <p><strong>Type contrat :</strong> {{ employee.get_contract_type_display }}</p>
+                    <p><strong>Date embauche :</strong> {{ employee.hire_date|date:"d/m/Y"|default:"-" }}</p>
+                    <p><strong>Salaire :</strong> {{ employee.base_salary|fcfa }}</p>
+                    <p><strong>Téléphone :</strong> {{ employee.user.phone|default:"-" }}</p>
+                    <p><strong>Email :</strong> {{ employee.user.email|default:"-" }}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Congés et Évaluations -->
+        <div class="col-lg-8">
+            <!-- Congés -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header d-flex justify-content-between">
+                    <h6><i class="bi bi-calendar-check me-2"></i>Congés récents</h6>
+                    <a href="{% url 'hr:leave_create' %}" class="btn btn-outline-warning btn-sm">+ Nouveau congé</a>
+                </div>
+                <div class="card-body p-0">
+                    <table class="table table-sm mb-0">
+                        <thead class="table-light">
+                            <tr><th>Type</th><th>Du</th><th>Au</th><th>Jours</th><th>Statut</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for leave in leaves %}
+                            <tr>
+                                <td>{{ leave.get_leave_type_display }}</td>
+                                <td>{{ leave.start_date|date:"d/m/Y" }}</td>
+                                <td>{{ leave.end_date|date:"d/m/Y" }}</td>
+                                <td>{{ leave.total_days }}</td>
+                                <td>
+                                    {% if leave.status == 'APPROVED' %}<span class="badge bg-success">Approuvé</span>
+                                    {% elif leave.status == 'PENDING' %}<span class="badge bg-warning">En attente</span>
+                                    {% elif leave.status == 'REJECTED' %}<span class="badge bg-danger">Refusé</span>
+                                    {% else %}<span class="badge bg-secondary">{{ leave.get_status_display }}</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="5" class="text-center py-2">Aucun congé</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Évaluations -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-header d-flex justify-content-between">
+                    <h6><i class="bi bi-star me-2"></i>Évaluations</h6>
+                    <a href="{% url 'hr:review_create' %}" class="btn btn-outline-info btn-sm">+ Nouvelle évaluation</a>
+                </div>
+                <div class="card-body p-0">
+                    <table class="table table-sm mb-0">
+                        <thead class="table-light">
+                            <tr><th>Date</th><th>Évaluateur</th><th>Note</th><th>Commentaires</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for review in reviews %}
+                            <tr>
+                                <td>{{ review.review_date|date:"d/m/Y" }}</td>
+                                <td>{{ review.reviewer.get_full_name|default:"-" }}</td>
+                                <td>
+                                    {% if review.overall_rating == 'EXCELLENT' %}<span class="badge bg-success">Excellent</span>
+                                    {% elif review.overall_rating == 'GOOD' %}<span class="badge bg-info">Bon</span>
+                                    {% elif review.overall_rating == 'AVERAGE' %}<span class="badge bg-warning">Moyen</span>
+                                    {% else %}<span class="badge bg-danger">{{ review.get_overall_rating_display }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ review.comments|truncatechars:50|default:"-" }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="4" class="text-center py-2">Aucune évaluation</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

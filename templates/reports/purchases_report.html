@@ -1,0 +1,15 @@
+{% extends 'base.html' %}{% load currency_tags %}
+{% block title %}Rapport Achats{% endblock %}
+{% block content %}
+<div class="container-fluid p-4">
+    <div class="d-flex justify-content-between mb-4">
+        <h2>Rapport des Achats</h2>
+        <div>
+            <a href="{% url 'reports:export_csv' 'purchases' %}" class="btn btn-outline-success btn-sm"><i class="bi bi-file-earmark-spreadsheet me-1"></i>CSV</a>
+            <a href="{% url 'reports:export_excel' 'purchases' %}" class="btn btn-outline-primary btn-sm"><i class="bi bi-file-earmark-excel me-1"></i>Excel</a>
+        </div>
+    </div>
+    <div class="card border-0 shadow-sm mb-3"><div class="card-body text-center"><h4>Total : {{ total|fcfa }} ({{ count }} commandes)</h4></div></div>
+    <div class="card border-0 shadow-sm"><div class="card-body p-0"><table class="table mb-0"><thead><tr><th>N°</th><th>Fournisseur</th><th>Total</th><th>Statut</th></tr></thead><tbody>{% for p in purchases %}<tr><td>{{ p.order_number }}</td><td>{{ p.supplier.company_name }}</td><td>{{ p.total_amount|fcfa }}</td><td>{{ p.get_status_display }}</td></tr>{% endfor %}</tbody></table></div></div>
+</div>
+{% endblock %}

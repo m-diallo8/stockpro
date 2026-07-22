@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-4">
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="bi bi-folder-plus me-2"></i>{{ title }}</h5>
+                </div>
+                <div class="card-body px-4">
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Nom du projet <span class="text-danger">*</span></label>
+                            <input type="text" name="name" class="form-control form-control-lg" required 
+                                   placeholder="Ex: Refonte du site web, Application mobile...">
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-4">
+                                <label class="form-label">Priorité</label>
+                                <select name="priority" class="form-select">
+                                    <option value="LOW">Basse</option>
+                                    <option value="MEDIUM" selected>Moyenne</option>
+                                    <option value="HIGH">Haute</option>
+                                    <option value="URGENT">Urgente</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Statut</label>
+                                <select name="status" class="form-select">
+                                    <option value="PLANNED">Planifié</option>
+                                    <option value="IN_PROGRESS">En cours</option>
+                                    <option value="ON_HOLD">En pause</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Couleur</label>
+                                <input type="color" name="color" class="form-control form-control-color" value="#2563eb" style="height:38px;">
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-4">
+                                <label class="form-label">Date de début</label>
+                                <input type="date" name="start_date" class="form-control">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Date de fin prévue</label>
+                                <input type="date" name="end_date" class="form-control">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Budget (FCFA)</label>
+                                <input type="number" name="budget" class="form-control" value="0" step="0.01">
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Chef de projet</label>
+                            <select name="manager" class="form-select">
+                                <option value="">Non assigné</option>
+                                {% for u in users %}
+                                <option value="{{ u.id }}">{{ u.get_full_name|default:u.username }} ({{ u.get_role_display }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Description</label>
+                            <textarea name="description" class="form-control" rows="4" 
+                                      placeholder="Description détaillée du projet, objectifs, livrables attendus..."></textarea>
+                        </div>
+                        
+                        <div class="d-flex justify-content-end gap-2 mt-4">
+                            <a href="{% url 'projects:project_list' %}" class="btn btn-light">
+                                <i class="bi bi-x-circle me-2"></i>Annuler
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-circle me-2"></i>Créer le projet
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

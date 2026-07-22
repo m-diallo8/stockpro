@@ -1,0 +1,90 @@
+<nav class="navbar navbar-expand-lg bg-white shadow-sm">
+    <div class="container-fluid">
+        <!-- Toggle sidebar -->
+        <button id="sidebarToggle" class="btn btn-link text-dark me-3">
+            <i class="bi bi-list fs-4"></i>
+        </button>
+        
+        <!-- Search bar -->
+        <form class="d-flex flex-grow-1 me-3">
+            <div class="input-group">
+                <span class="input-group-text bg-transparent">
+                    <i class="bi bi-search"></i>
+                </span>
+                <input type="search" class="form-control" placeholder="Rechercher (Ctrl+K)...">
+                <kbd class="input-group-text bg-transparent">Ctrl+K</kbd>
+            </div>
+        </form>
+        
+        <!-- Right side items -->
+        <div class="d-flex align-items-center">
+            <!-- Dark mode toggle -->
+            <button class="btn btn-link text-dark me-2" id="darkModeToggle" title="Mode sombre">
+                <i class="bi bi-moon fs-5"></i>
+            </button>
+            
+            <!-- Notifications -->
+            <div class="dropdown me-2">
+                <button class="btn btn-link text-dark position-relative" type="button" data-bs-toggle="dropdown" id="notifDropdown" onclick="loadNotifications()">
+                    <i class="bi bi-bell fs-5"></i>
+                    <span class="badge bg-danger rounded-pill position-absolute top-0 start-100 translate-middle" id="notifBadge" style="display:none;">0</span>
+                </button>
+                <div class="dropdown-menu dropdown-menu-end p-0 shadow" style="width:350px;max-height:400px;overflow-y:auto;">
+                    <div class="p-2 border-bottom d-flex justify-content-between align-items-center bg-light">
+                        <strong><i class="bi bi-bell me-1"></i>Notifications</strong>
+                        <a href="{% url 'notifications:list' %}" class="text-decoration-none small">Voir tout</a>
+                    </div>
+                    <div id="notifList">
+                        <div class="text-center py-3">
+                            <div class="spinner-border spinner-border-sm text-muted" role="status">
+                                <span class="visually-hidden">Chargement...</span>
+                            </div>
+                            <p class="text-muted mb-0 mt-2" style="font-size:0.85rem;">Chargement...</p>
+                        </div>
+                    </div>
+                    <div class="p-2 border-top text-center bg-light">
+                        <a href="{% url 'notifications:mark_all_read' %}" class="text-decoration-none small">
+                            <i class="bi bi-check-all me-1"></i>Marquer tout comme lu
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- User dropdown -->
+            <div class="dropdown">
+                <button class="btn dropdown-toggle d-flex align-items-center" type="button" data-bs-toggle="dropdown">
+                    <div class="avatar-sm bg-primary text-white rounded-circle me-2 d-flex align-items-center justify-content-center" style="width: 35px; height: 35px;">
+                        {{ user.get_full_name|default:user.username|first|upper }}
+                    </div>
+                    <span class="d-none d-md-inline">{{ user.get_full_name|default:user.username }}</span>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li class="dropdown-header">
+                        <strong>{{ user.get_full_name|default:user.username }}</strong>
+                        <br><small class="text-muted">{{ user.get_role_display }}</small>
+                    </li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li>
+                        <a class="dropdown-item" href="{% url 'accounts:profile' %}">
+                            <i class="bi bi-person me-2"></i>Mon Profil
+                        </a>
+                    </li>
+                    <li>
+                        <a class="dropdown-item" href="{% url 'accounts:password_change' %}">
+                            <i class="bi bi-key me-2"></i>Changer mot de passe
+                        </a>
+                    </li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li>
+                        <form method="post" action="{% url 'accounts:logout' %}">
+                            {% csrf_token %}
+                            <button type="submit" class="dropdown-item text-danger">
+                                <i class="bi bi-box-arrow-right me-2"></i>Déconnexion
+                            </button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</nav>

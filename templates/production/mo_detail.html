@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="container-fluid p-4">
+    <div class="d-flex justify-content-between mb-3">
+        <h2>OF #{{ mo.pk }} - {{ mo.product.name }}</h2>
+        <span class="badge bg-{% if mo.status == 'COMPLETED' %}success{% elif mo.status == 'IN_PROGRESS' %}primary{% else %}secondary{% endif %} fs-6">{{ mo.get_status_display }}</span>
+    </div>
+    <div class="row">
+        <div class="col-md-4"><div class="card border-0 shadow-sm p-3 text-center"><small>Quantité commandée</small><h3>{{ mo.quantity }}</h3></div></div>
+        <div class="col-md-4"><div class="card border-0 shadow-sm p-3 text-center"><small>Quantité produite</small><h3 class="text-success">{{ mo.actual_quantity }}</h3></div></div>
+        <div class="col-md-4"><div class="card border-0 shadow-sm p-3 text-center"><small>Déchets</small><h3 class="text-danger">{{ mo.waste_quantity }}</h3></div></div>
+    </div>
+    <div class="card border-0 shadow-sm mt-3">
+        <div class="card-header"><h6>Composants (BOM)</h6></div>
+        <div class="card-body p-0">
+            <table class="table table-sm mb-0">
+                <thead><tr><th>Composant</th><th>Qté unitaire</th><th>Qté totale</th><th>Unité</th></tr></thead>
+                <tbody>
+                    {% for item in mo.bom.items.all %}
+                    <tr><td>{{ item.component.name }}</td><td>{{ item.quantity }}</td><td>{{ item.quantity|floatformat:0 }}</td><td>{{ item.unit.symbol }}</td></tr>
+                    {% empty %}
+                    <tr><td colspan="4" class="text-center">Aucun composant</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,474 @@
+﻿{% extends 'base.html' %}{% load static %}{% load currency_tags %}
+{% block title %}Tableau de bord - Gestionnaire{% endblock %}
+{% block extra_css %}
+<link href="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.css" rel="stylesheet">
+<style>
+    .welcome-banner { 
+        background: linear-gradient(135deg, #1e40af 0%, #2563eb 50%, #3b82f6 100%); 
+        border-radius: 20px; 
+        color: #fff; 
+        padding: 30px; 
+        margin-bottom: 24px; 
+        position: relative; 
+        overflow: hidden; 
+    }
+    .welcome-banner::before {
+        content: '';
+        position: absolute;
+        top: -30%;
+        right: -5%;
+        width: 250px;
+        height: 250px;
+        background: rgba(255,255,255,0.04);
+        border-radius: 50%;
+    }
+    .welcome-banner::after {
+        content: '';
+        position: absolute;
+        bottom: -40%;
+        left: 10%;
+        width: 200px;
+        height: 200px;
+        background: rgba(255,255,255,0.03);
+        border-radius: 50%;
+    }
+    .stat-card { 
+        border-radius: 16px; 
+        transition: all 0.3s; 
+        border: none; 
+        cursor: pointer;
+    }
+    .stat-card:hover { 
+        transform: translateY(-3px); 
+        box-shadow: 0 12px 35px rgba(0,0,0,0.12) !important; 
+    }
+    .stat-icon { 
+        width: 48px; 
+        height: 48px; 
+        border-radius: 14px; 
+        display: flex; 
+        align-items: center; 
+        justify-content: center; 
+        font-size: 1.4rem; 
+    }
+    .kpi-value { font-size: 1.5rem; font-weight: 700; }
+    .kpi-label { font-size: 0.8rem; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; }
+    .kpi-change { font-size: 0.75rem; }
+    .quick-action-card {
+        border-radius: 16px;
+        padding: 25px;
+        text-align: center;
+        text-decoration: none;
+        color: #1e293b;
+        transition: all 0.3s;
+        display: block;
+        border: 2px solid #e2e8f0;
+        background: #fff;
+    }
+    .quick-action-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 12px 35px rgba(0,0,0,0.1);
+        border-color: #2563eb;
+        color: #2563eb;
+    }
+    .quick-action-card i { font-size: 2.5rem; margin-bottom: 10px; display: block; }
+    .activity-item {
+        padding: 12px 16px;
+        border-left: 3px solid transparent;
+        transition: all 0.2s;
+    }
+    .activity-item:hover {
+        background: #f8fafc;
+        border-left-color: #2563eb;
+    }
+    .alert-soft {
+        border-radius: 12px;
+        padding: 12px 16px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 0.9rem;
+        margin-bottom: 8px;
+    }
+    .chart-container {
+        position: relative;
+        height: 250px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-4">
+    <!-- Bannière de bienvenue -->
+    <div class="welcome-banner">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <h3 class="mb-1">👋 Bonjour, {{ user.get_full_name|default:user.username }} !</h3>
+                <p class="mb-0 opacity-80">
+                    <i class="bi bi-calendar3 me-1"></i>{{ current_time|date:"l d F Y" }} 
+                    <span class="mx-2">•</span>
+                    <i class="bi bi-briefcase me-1"></i>Gestionnaire
+                </p>
+            </div>
+            <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
+                <a href="{% url 'reports:index' %}" class="btn btn-light me-2">
+                    <i class="bi bi-file-earmark-text me-1"></i>Rapports
+                </a>
+                <a href="{% url 'sales:pos' %}" class="btn btn-light" style="position:relative;z-index:10;">
+                <i class="bi bi-cart me-1"></i>Point de vente
+            </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- KPIs Principaux -->
+    <div class="row g-3 mb-4">
+        <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
+            <div class="card stat-card shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <div class="stat-icon bg-primary bg-opacity-10 text-primary">
+                            <i class="bi bi-cart-check"></i>
+                        </div>
+                        <span class="kpi-change text-success"><i class="bi bi-arrow-up"></i></span>
+                    </div>
+                    <div class="kpi-value text-primary">{{ sales_today|fcfa }}</div>
+                    <div class="kpi-label">Ventes du jour</div>
+                    <small class="text-muted">{{ sales_today_count }} transaction(s)</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
+            <div class="card stat-card shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <div class="stat-icon bg-success bg-opacity-10 text-success">
+                            <i class="bi bi-graph-up-arrow"></i>
+                        </div>
+                    </div>
+                    <div class="kpi-value text-success">{{ sales_month|fcfa }}</div>
+                    <div class="kpi-label">Ventes du mois</div>
+                    <div class="progress mt-2" style="height:4px;">
+                        <div class="progress-bar bg-success" style="width:75%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
+            <div class="card stat-card shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <div class="stat-icon bg-warning bg-opacity-10 text-warning">
+                            <i class="bi bi-truck"></i>
+                        </div>
+                    </div>
+                    <div class="kpi-value text-warning">{{ purchases_month|fcfa }}</div>
+                    <div class="kpi-label">Achats du mois</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
+            <div class="card stat-card shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <div class="stat-icon bg-info bg-opacity-10 text-info">
+                            <i class="bi bi-piggy-bank"></i>
+                        </div>
+                    </div>
+                    <div class="kpi-value {% if profit >= 0 %}text-success{% else %}text-danger{% endif %}">{{ profit|fcfa }}</div>
+                    <div class="kpi-label">Bénéfice net</div>
+                    <small class="{% if profit >= 0 %}text-success{% else %}text-danger{% endif %}">
+                        {{ profit|floatformat:0 }} FCFA
+                    </small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
+            <div class="card stat-card shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <div class="stat-icon bg-danger bg-opacity-10 text-danger">
+                            <i class="bi bi-exclamation-diamond"></i>
+                        </div>
+                        <span class="badge bg-danger">{{ out_stock }}</span>
+                    </div>
+                    <div class="kpi-value text-danger">{{ low_stock|add:out_stock }}</div>
+                    <div class="kpi-label">Alertes stock</div>
+                    <small class="text-muted">{{ low_stock }} faible(s) • {{ out_stock }} rupture(s)</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
+            <div class="card stat-card shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <div class="stat-icon bg-secondary bg-opacity-10 text-secondary">
+                            <i class="bi bi-people"></i>
+                        </div>
+                    </div>
+                    <div class="kpi-value text-secondary">{{ new_customers }}</div>
+                    <div class="kpi-label">Nouveaux clients</div>
+                    <small class="text-muted">ce mois</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alertes -->
+    {% if alerts %}
+    <div class="row mb-4">
+        {% for alert in alerts %}
+        <div class="col-md-6">
+            <div class="alert-soft bg-{{ alert.type }} bg-opacity-10 text-{{ alert.type }}">
+                <i class="bi bi-{% if alert.type == 'danger' %}exclamation-circle-fill{% else %}exclamation-triangle-fill{% endif %} fs-5"></i>
+                <span>{{ alert.message }}</span>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Accès rapides -->
+    <h6 class="text-uppercase text-muted mb-3" style="letter-spacing:1px;">
+        <i class="bi bi-lightning-fill me-1"></i>Accès rapides
+    </h6>
+    <div class="row g-3 mb-4">
+        <div class="col-md-2 col-sm-4 col-6">
+            <a href="{% url 'sales:pos' %}" class="quick-action-card">
+                <i class="bi bi-cart-fill text-primary"></i>
+                <strong>Point de vente</strong>
+            </a>
+        </div>
+        <div class="col-md-2 col-sm-4 col-6">
+            <a href="{% url 'products:list' %}" class="quick-action-card">
+                <i class="bi bi-box text-success"></i>
+                <strong>Produits</strong>
+            </a>
+        </div>
+        <div class="col-md-2 col-sm-4 col-6">
+            <a href="{% url 'inventory:stock_list' %}" class="quick-action-card">
+                <i class="bi bi-boxes text-warning"></i>
+                <strong>Stock</strong>
+            </a>
+        </div>
+        <div class="col-md-2 col-sm-4 col-6">
+            <a href="{% url 'purchases:purchase_list' %}" class="quick-action-card">
+                <i class="bi bi-truck text-info"></i>
+                <strong>Achats</strong>
+            </a>
+        </div>
+        <div class="col-md-2 col-sm-4 col-6">
+            <a href="{% url 'invoices:invoice_list' %}" class="quick-action-card">
+                <i class="bi bi-receipt text-danger"></i>
+                <strong>Factures</strong>
+            </a>
+        </div>
+        <div class="col-md-2 col-sm-4 col-6">
+            <a href="{% url 'reports:index' %}" class="quick-action-card">
+                <i class="bi bi-file-earmark-bar-graph text-purple"></i>
+                <strong>Rapports</strong>
+            </a>
+        </div>
+    </div>
+
+    <!-- Graphiques et Activités -->
+    <div class="row">
+        <!-- Graphique des ventes -->
+        <div class="col-lg-8 mb-4">
+            <div class="card stat-card shadow-sm h-100">
+                <div class="card-header bg-transparent border-0 d-flex justify-content-between align-items-center pt-3">
+                    <h6 class="mb-0"><i class="bi bi-bar-chart-line me-2"></i>Évolution des ventes (7 jours)</h6>
+                    <div class="btn-group btn-group-sm">
+                        <button class="btn btn-outline-primary active" onclick="changePeriod(7, this)">7J</button>
+                        <button class="btn btn-outline-primary" onclick="changePeriod(30, this)">30J</button>
+                        <button class="btn btn-outline-primary" onclick="changePeriod(12, this)">12M</button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container">
+                        <canvas id="salesChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Top Produits -->
+        <div class="col-lg-4 mb-4">
+            <div class="card stat-card shadow-sm h-100">
+                <div class="card-header bg-transparent border-0 pt-3">
+                    <h6 class="mb-0"><i class="bi bi-trophy me-2"></i>Top 5 Produits</h6>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container">
+                        <canvas id="productsChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dernières activités -->
+    <div class="row">
+        <!-- Dernières ventes -->
+        <div class="col-lg-6 mb-4">
+            <div class="card stat-card shadow-sm h-100">
+                <div class="card-header bg-transparent border-0 d-flex justify-content-between pt-3">
+                    <h6 class="mb-0"><i class="bi bi-cart me-2"></i>Dernières ventes</h6>
+                    <a href="{% url 'sales:sale_list' %}" class="btn btn-sm btn-outline-primary">Voir tout</a>
+                </div>
+                <div class="card-body p-0">
+                    {% for s in last_sales %}
+                    <div class="activity-item border-bottom">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <strong>{{ s.sale_number }}</strong>
+                                <br><small class="text-muted">{{ s.customer.full_name|default:"Client divers" }}</small>
+                            </div>
+                            <div class="text-end">
+                                <span class="fw-bold text-success">{{ s.total_amount|fcfa }}</span>
+                                <br><small class="text-muted">{{ s.sale_date|date:"d/m H:i" }}</small>
+                            </div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <p class="text-muted text-center py-4">Aucune vente récente</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Derniers achats -->
+        <div class="col-lg-6 mb-4">
+            <div class="card stat-card shadow-sm h-100">
+                <div class="card-header bg-transparent border-0 d-flex justify-content-between pt-3">
+                    <h6 class="mb-0"><i class="bi bi-truck me-2"></i>Derniers achats</h6>
+                    <a href="{% url 'purchases:purchase_list' %}" class="btn btn-sm btn-outline-primary">Voir tout</a>
+                </div>
+                <div class="card-body p-0">
+                    {% for p in last_purchases %}
+                    <div class="activity-item border-bottom">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <strong>{{ p.order_number }}</strong>
+                                <br><small class="text-muted">{{ p.supplier.company_name }}</small>
+                            </div>
+                            <div class="text-end">
+                                <span class="fw-bold text-warning">{{ p.total_amount|fcfa }}</span>
+                                <br><span class="badge bg-{% if p.status == 'RECEIVED' %}success{% elif p.status == 'PAID' %}info{% else %}warning{% endif %}">{{ p.get_status_display }}</span>
+                            </div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <p class="text-muted text-center py-4">Aucun achat récent</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+    let salesChart;
+
+    // Données par période (simulation - à remplacer par des données réelles via API)
+    const periodData = {
+        7: {
+            labels: {{ sales_chart_labels|safe }},
+            data: {{ sales_chart_data|safe }}
+        },
+        30: {
+            labels: ['Sem 1', 'Sem 2', 'Sem 3', 'Sem 4'],
+            data: [{{ sales_chart_data|safe|first|default:0 }} * 4, {{ sales_chart_data|safe|first|default:0 }} * 5, {{ sales_chart_data|safe|first|default:0 }} * 3, {{ sales_chart_data|safe|first|default:0 }} * 6]
+        },
+        12: {
+            labels: ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Juin', 'Juil', 'Aoû', 'Sep', 'Oct', 'Nov', 'Déc'],
+            data: [1500000, 1800000, 2200000, 1900000, 2500000, 2800000, 3000000, 2600000, 2400000, 2900000, 3100000, 3500000]
+        }
+    };
+
+    function changePeriod(days, btn) {
+        // Mettre à jour les boutons
+        document.querySelectorAll('.btn-group .btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        // Mettre à jour le graphique
+        const data = periodData[days];
+        salesChart.data.labels = data.labels;
+        salesChart.data.datasets[0].data = data.data;
+        salesChart.update();
+    }
+
+    // Créer le graphique initial
+    const salesCtx = document.getElementById('salesChart').getContext('2d');
+    const gradient = salesCtx.createLinearGradient(0, 0, 0, 250);
+    gradient.addColorStop(0, 'rgba(37, 99, 235, 0.3)');
+    gradient.addColorStop(1, 'rgba(37, 99, 235, 0.02)');
+    
+    salesChart = new Chart(salesCtx, {
+        type: 'bar',
+        data: {
+            labels: periodData[7].labels,
+            datasets: [{
+                label: 'Ventes',
+                data: periodData[7].data,
+                backgroundColor: gradient,
+                borderColor: 'rgba(37, 99, 235, 1)',
+                borderWidth: 2,
+                borderRadius: 8,
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { 
+                legend: { display: false },
+                tooltip: {
+                    callbacks: {
+                        label: (ctx) => ctx.raw.toLocaleString('fr-FR') + ' FCFA'
+                    }
+                }
+            },
+            scales: {
+                y: { 
+                    beginAtZero: true,
+                    grid: { color: 'rgba(0,0,0,0.05)' },
+                    ticks: { callback: v => v.toLocaleString('fr-FR') + ' FCFA' }
+                },
+                x: { grid: { display: false } }
+            }
+        }
+    });
+
+    // Graphique Top Produits (inchangé)
+    new Chart(document.getElementById('productsChart'), {
+        type: 'doughnut',
+        data: {
+            labels: [{% for p in top_products %}'{{ p.product__name|truncatechars:15 }}',{% endfor %}],
+            datasets: [{
+                data: [{% for p in top_products %}{{ p.total_qty }},{% endfor %}],
+                backgroundColor: ['#2563eb','#10b981','#f59e0b','#ef4444','#8b5cf6'],
+                borderWidth: 3,
+                borderColor: '#fff'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: { padding: 15, usePointStyle: true, font: { size: 11 } }
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

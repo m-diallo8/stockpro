@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% load currency_tags %}
+
+{% block title %}Bons de commande{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">Bons de commande</h2>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'dashboard:index' %}">Accueil</a></li>
+                    <li class="breadcrumb-item active">Achats</li>
+                </ol>
+            </nav>
+        </div>
+        <div class="btn-group">
+            <a href="{% url 'purchases:supplier_list' %}" class="btn btn-outline-info">
+                <i class="bi bi-people me-1"></i>Fournisseurs
+            </a>
+            <a href="{% url 'purchases:purchase_create' %}" class="btn btn-primary">
+                <i class="bi bi-plus-lg me-1"></i>Nouvelle commande
+            </a>
+        </div>
+    </div>
+    
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>N° Commande</th>
+                            <th>Fournisseur</th>
+                            <th>Date</th>
+                            <th>Total</th>
+                            <th>Payé</th>
+                            <th>Reste</th>
+                            <th>Statut</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in orders %}
+                        <tr>
+                            <td><strong>{{ order.order_number }}</strong></td>
+                            <td>{{ order.supplier.company_name }}</td>
+                            <td>{{ order.order_date|date:"d/m/Y"|default:"-" }}</td>
+                            <td>{{ order.total_amount|fcfa }}</td>
+                            <td class="text-success">{{ order.paid_amount|fcfa }}</td>
+                            <td class="text-danger">{{ order.remaining_amount|fcfa }}</td>
+                            <td>
+                                {% if order.status == 'DRAFT' %}<span class="badge bg-secondary">Brouillon</span>
+                                {% elif order.status == 'ORDERED' %}<span class="badge bg-info">Commandée</span>
+                                {% elif order.status == 'RECEIVED' %}<span class="badge bg-success">Reçue</span>
+                                {% elif order.status == 'PAID' %}<span class="badge bg-primary">Payée</span>
+                                {% elif order.status == 'COMPLETED' %}<span class="badge bg-dark">Terminée</span>
+                                {% else %}<span class="badge bg-warning">{{ order.get_status_display }}</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end">
+                                <a href="{% url 'purchases:purchase_detail' order.pk %}" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="8" class="text-center py-4">
+                                <i class="bi bi-inbox text-muted" style="font-size: 2rem;"></i>
+                                <p class="text-muted mt-2 mb-0">Aucune commande</p>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

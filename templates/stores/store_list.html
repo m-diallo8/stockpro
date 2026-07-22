@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}Boutiques{% endblock %}
+{% block content %}
+<div class="container-fluid p-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="bi bi-shop me-2"></i>Boutiques</h2>
+        <div class="btn-group">
+            <a href="{% url 'stores:create' %}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Nouvelle</a>
+            <a href="{% url 'stores:transfer_create' %}" class="btn btn-info"><i class="bi bi-arrow-left-right me-1"></i>Transfert</a>
+        </div>
+    </div>
+    <div class="row">
+        {% for store in stores %}
+        <div class="col-lg-3 col-md-4 col-sm-6 mb-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <h5><a href="{% url 'stores:detail' store.pk %}">{{ store.name }}</a></h5>
+                    <p class="mb-1"><code>{{ store.code }}</code></p>
+                    <p class="mb-1"><i class="bi bi-geo-alt me-1"></i>{{ store.city|default:"-" }}</p>
+                    <p class="mb-1"><i class="bi bi-telephone me-1"></i>{{ store.phone|default:"-" }}</p>
+                    <span class="badge bg-{% if store.is_active %}success{% else %}secondary{% endif %}">{% if store.is_active %}Actif{% else %}Inactif{% endif %}</span>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5"><p class="text-muted">Aucune boutique</p></div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

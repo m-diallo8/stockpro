@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% load currency_tags %}
+
+{% block title %}Comptabilité{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-4">
+    <h2 class="mb-4"><i class="bi bi-calculator me-2"></i>Comptabilité</h2>
+    
+    <div class="row mb-4">
+        <div class="col-md-3"><div class="card border-0 shadow-sm p-3 text-center"><small class="text-muted">Caisse</small><h4 class="text-success">{{ total_cash|fcfa }}</h4></div></div>
+        <div class="col-md-3"><div class="card border-0 shadow-sm p-3 text-center"><small class="text-muted">Banque</small><h4 class="text-info">{{ total_bank|fcfa }}</h4></div></div>
+        <div class="col-md-3"><div class="card border-0 shadow-sm p-3 text-center"><small class="text-muted">Créances clients</small><h4 class="text-warning">{{ total_receivables|fcfa }}</h4></div></div>
+        <div class="col-md-3"><div class="card border-0 shadow-sm p-3 text-center"><small class="text-muted">Dettes fournisseurs</small><h4 class="text-danger">{{ total_payables|fcfa }}</h4></div></div>
+    </div>
+    
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header"><h6 class="mb-0"><i class="bi bi-speedometer2 me-2"></i>Accès rapides</h6></div>
+                <div class="card-body">
+                    <div class="list-group">
+                        <a href="{% url 'accounting:journal_list' %}" class="list-group-item list-group-item-action"><i class="bi bi-journal me-2"></i>Journal</a>
+                        <a href="{% url 'accounting:general_ledger' %}" class="list-group-item list-group-item-action"><i class="bi bi-book me-2"></i>Grand Livre</a>
+                        <a href="{% url 'accounting:trial_balance' %}" class="list-group-item list-group-item-action"><i class="bi bi-list-check me-2"></i>Balance</a>
+                        <a href="{% url 'accounting:cash_register' %}" class="list-group-item list-group-item-action"><i class="bi bi-cash me-2"></i>Caisse</a>
+                        <a href="{% url 'accounting:bank_list' %}" class="list-group-item list-group-item-action"><i class="bi bi-bank me-2"></i>Banque</a>
+                        <a href="{% url 'accounting:income_statement' %}" class="list-group-item list-group-item-action"><i class="bi bi-graph-up me-2"></i>Compte de Résultat</a>
+                        <a href="{% url 'accounting:balance_sheet' %}" class="list-group-item list-group-item-action"><i class="bi bi-table me-2"></i>Bilan</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header"><h6 class="mb-0"><i class="bi bi-exclamation-triangle me-2"></i>Factures impayées</h6></div>
+                <div class="card-body p-0">
+                    <table class="table table-sm mb-0">
+                        <thead><tr><th>Facture</th><th>Client</th><th>Reste à payer</th></tr></thead>
+                        <tbody>
+                            {% for inv in unpaid_invoices %}
+                            <tr><td>{{ inv.invoice_number }}</td><td>{{ inv.customer.full_name }}</td><td class="text-danger">{{ inv.remaining_amount|fcfa }}</td></tr>
+                            {% empty %}<tr><td colspan="3" class="text-center">Aucune facture impayée</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

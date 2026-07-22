@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+
+{% block title %}API STOCKPRO{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-4">
+    <h2 class="mb-4"><i class="bi bi-code-slash me-2"></i>API STOCKPRO v1.0</h2>
+    
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="bi bi-key me-2"></i>Authentification</h5>
+                </div>
+                <div class="card-body">
+                    <p>L'API utilise l'authentification par <strong>Token</strong>. Pour obtenir un token :</p>
+                    <pre class="bg-dark text-light p-3 rounded"><code>POST /api/auth/login/
+Content-Type: application/json
+
+{
+    "username": "votre_username",
+    "password": "votre_mot_de_passe"
+}</code></pre>
+                    <p>Utilisez le token dans le header : <code>Authorization: Token votre_token</code></p>
+                </div>
+            </div>
+            
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="bi bi-list-ul me-2"></i>Endpoints disponibles</h5>
+                </div>
+                <div class="card-body p-0">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr><th>Endpoint</th><th>Méthodes</th><th>Description</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><code>/api/v1/products/</code></td><td>GET, POST</td><td>Produits</td></tr>
+                            <tr><td><code>/api/v1/categories/</code></td><td>GET, POST</td><td>Catégories</td></tr>
+                            <tr><td><code>/api/v1/brands/</code></td><td>GET, POST</td><td>Marques</td></tr>
+                            <tr><td><code>/api/v1/units/</code></td><td>GET, POST</td><td>Unités</td></tr>
+                            <tr><td><code>/api/v1/warehouses/</code></td><td>GET, POST</td><td>Entrepôts</td></tr>
+                            <tr><td><code>/api/v1/stock-items/</code></td><td>GET</td><td>État du stock</td></tr>
+                            <tr><td><code>/api/v1/stock-movements/</code></td><td>GET, POST</td><td>Mouvements</td></tr>
+                            <tr><td><code>/api/v1/customers/</code></td><td>GET, POST</td><td>Clients</td></tr>
+                            <tr><td><code>/api/v1/sales/</code></td><td>GET, POST</td><td>Ventes</td></tr>
+                            <tr><td><code>/api/v1/suppliers/</code></td><td>GET, POST</td><td>Fournisseurs</td></tr>
+                            <tr><td><code>/api/v1/purchase-orders/</code></td><td>GET, POST</td><td>Commandes</td></tr>
+                            <tr><td><code>/api/v1/invoices/</code></td><td>GET, POST</td><td>Factures</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

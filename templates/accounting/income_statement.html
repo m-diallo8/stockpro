@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% load currency_tags %}
+
+{% block title %}Compte de Résultat{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-4">
+    <h2 class="mb-4"><i class="bi bi-graph-up me-2"></i>Compte de Résultat</h2>
+    
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <table class="table">
+                        <tr class="table-success"><td colspan="2"><strong>PRODUITS</strong></td></tr>
+                        <tr><td>Ventes</td><td class="text-end">{{ total_income|fcfa }}</td></tr>
+                        <tr class="table-success"><td><strong>TOTAL PRODUITS</strong></td><td class="text-end"><strong>{{ total_income|fcfa }}</strong></td></tr>
+                        
+                        <tr class="table-danger"><td colspan="2"><strong>CHARGES</strong></td></tr>
+                        <tr><td>Achats</td><td class="text-end">{{ total_expense|fcfa }}</td></tr>
+                        <tr class="table-danger"><td><strong>TOTAL CHARGES</strong></td><td class="text-end"><strong>{{ total_expense|fcfa }}</strong></td></tr>
+                        
+                        <tr class="table-{% if net_income >= 0 %}success{% else %}danger{% endif %}">
+                            <td><strong>RÉSULTAT NET</strong></td>
+                            <td class="text-end"><h4 class="{% if net_income >= 0 %}text-success{% else %}text-danger{% endif %}">{{ net_income|fcfa }}</h4></td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

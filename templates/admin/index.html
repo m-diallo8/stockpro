@@ -1,0 +1,182 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block extrastyle %}{{ block.super }}
+<style>
+    .dashboard-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 20px;
+    }
+    
+    .dashboard-card {
+        background: #fff;
+        border-radius: 16px;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        overflow: hidden;
+        transition: all 0.3s;
+    }
+    
+    .dashboard-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+    }
+    
+    .dashboard-card-header {
+        background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+        padding: 16px 20px;
+        border-bottom: 1px solid #e2e8f0;
+        font-weight: 600;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: #64748b;
+    }
+    
+    .dashboard-card-header i {
+        margin-right: 8px;
+        color: #2563eb;
+    }
+    
+    .dashboard-card-body {
+        padding: 0;
+    }
+    
+    .dashboard-card-body table {
+        width: 100%;
+    }
+    
+    .dashboard-card-body td {
+        padding: 12px 20px;
+        border-bottom: 1px solid #f1f5f9;
+        font-size: 0.9rem;
+    }
+    
+    .dashboard-card-body tr:last-child td {
+        border-bottom: none;
+    }
+    
+    .dashboard-card-body a {
+        color: #2563eb;
+        font-weight: 500;
+        text-decoration: none;
+    }
+    
+    .dashboard-card-body a:hover {
+        text-decoration: underline;
+    }
+    
+    .quick-links {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        gap: 12px;
+        margin-bottom: 24px;
+    }
+    
+    .quick-link {
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 20px;
+        text-align: center;
+        text-decoration: none;
+        color: #1e293b;
+        transition: all 0.3s;
+        display: block;
+    }
+    
+    .quick-link:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+        border-color: #2563eb;
+    }
+    
+    .quick-link i {
+        font-size: 2rem;
+        color: #2563eb;
+        display: block;
+        margin-bottom: 8px;
+    }
+    
+    .quick-link span {
+        font-size: 0.85rem;
+        font-weight: 500;
+    }
+    
+    .app-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        gap: 20px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div id="content-main">
+    <h2 style="font-family:'Poppins',sans-serif;font-weight:600;margin-bottom:20px;color:#1e293b;">
+        <i class="bi bi-speedometer2 me-2" style="color:#2563eb;"></i>Tableau de bord
+    </h2>
+    
+    <!-- Quick Links -->
+    <div class="quick-links">
+        <a href="{% url 'admin:accounts_user_changelist' %}" class="quick-link">
+            <i class="bi bi-people"></i>
+            <span>Utilisateurs</span>
+        </a>
+        <a href="{% url 'admin:products_product_changelist' %}" class="quick-link">
+            <i class="bi bi-box"></i>
+            <span>Produits</span>
+        </a>
+        <a href="{% url 'admin:sales_sale_changelist' %}" class="quick-link">
+            <i class="bi bi-cart"></i>
+            <span>Ventes</span>
+        </a>
+        <a href="{% url 'admin:purchases_purchaseorder_changelist' %}" class="quick-link">
+            <i class="bi bi-truck"></i>
+            <span>Achats</span>
+        </a>
+        <a href="{% url 'admin:invoices_invoice_changelist' %}" class="quick-link">
+            <i class="bi bi-receipt"></i>
+            <span>Factures</span>
+        </a>
+        <a href="{% url 'admin:inventory_stockitem_changelist' %}" class="quick-link">
+            <i class="bi bi-boxes"></i>
+            <span>Stock</span>
+        </a>
+    </div>
+    
+    {% if app_list %}
+    <div class="app-list">
+        {% for app in app_list %}
+        <div class="dashboard-card">
+            <div class="dashboard-card-header">
+                <i class="bi bi-folder"></i>
+                {{ app.name }}
+            </div>
+            <div class="dashboard-card-body">
+                <table>
+                    {% for model in app.models %}
+                    <tr>
+                        <td>
+                            <a href="{{ model.admin_url }}">{{ model.name }}</a>
+                        </td>
+                        <td style="text-align:right;padding-right:12px;">
+                            {% if model.add_url %}
+                            <a href="{{ model.add_url }}" style="background:#10b981;color:#fff;padding:4px 10px;border-radius:6px;font-size:0.8rem;text-decoration:none;">
+                                <i class="bi bi-plus"></i>
+                            </a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </table>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p>{% translate "You don't have permission to view or edit anything." %}</p>
+    {% endif %}
+</div>
+{% endblock %}

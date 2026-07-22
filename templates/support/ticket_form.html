@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="container-fluid p-4">
+    <div class="row"><div class="col-lg-6 mx-auto">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-danger text-white"><h5 class="mb-0"><i class="bi bi-ticket-perforated me-2"></i>{{ title }}</h5></div>
+            <div class="card-body px-4">
+                <form method="post">{% csrf_token %}
+                    <div class="mb-3"><label class="form-label">Client</label><select name="customer" class="form-select" required>{% for c in customers %}<option value="{{ c.id }}">{{ c.full_name }}</option>{% endfor %}</select></div>
+                    <div class="mb-3"><label class="form-label">Sujet</label><input type="text" name="subject" class="form-control" required></div>
+                    <div class="row mb-3">
+                        <div class="col-md-6"><label class="form-label">Priorité</label><select name="priority" class="form-select"><option value="LOW">Basse</option><option value="MEDIUM" selected>Moyenne</option><option value="HIGH">Haute</option><option value="URGENT">Urgente</option></select></div>
+                        <div class="col-md-6"><label class="form-label">Catégorie</label><input type="text" name="category" class="form-control"></div>
+                    </div>
+                    <div class="mb-3"><label class="form-label">Description</label><textarea name="description" class="form-control" rows="4" required></textarea></div>
+                    <div class="d-flex justify-content-end gap-2">
+                        <a href="{% url 'support:ticket_list' %}" class="btn btn-light">Annuler</a>
+                        <button type="submit" class="btn btn-danger"><i class="bi bi-check-circle me-1"></i>Créer</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div></div>
+</div>
+{% endblock %}

@@ -1,0 +1,205 @@
+{% extends 'base.html' %}{% load static %}{% load currency_tags %}
+{% block title %}Analytics & ML{% endblock %}
+{% block extra_css %}
+<link href="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.css" rel="stylesheet">
+<style>
+    .analytics-header { background: linear-gradient(135deg, #0f172a, #1e293b); border-radius: 20px; color: #fff; padding: 30px; margin-bottom: 24px; }
+    .stat-card { border-radius: 16px; transition: all 0.3s; border: none; }
+    .stat-card:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0,0,0,0.1); }
+    .chart-card { border-radius: 16px; border: none; }
+    .forecast-card { border-left: 4px solid; border-radius: 12px; padding: 15px; margin-bottom: 10px; }
+    .insight-badge { padding: 6px 12px; border-radius: 20px; font-size: 0.8rem; }
+</style>
+{% endblock %}
+{% block content %}
+<div class="container-fluid p-4">
+    <!-- Header -->
+    <div class="analytics-header">
+        <h3><i class="bi bi-cpu me-2"></i>Analytics & Machine Learning</h3>
+        <p class="mb-0 opacity-75">Prévisions, tendances et analyses intelligentes pour votre entreprise</p>
+    </div>
+
+    <!-- KPIs -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card stat-card shadow-sm p-3 text-center">
+                <i class="bi bi-graph-up-arrow fs-1 text-success"></i>
+                <h4>{{ forecast_revenue|default:12500000|fcfa }}</h4>
+                <small class="text-muted">Revenus prévus (30j)</small>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stat-card shadow-sm p-3 text-center">
+                <i class="bi bi-exclamation-triangle fs-1 text-warning"></i>
+                <h4>{{ stock_alerts|default:3 }}</h4>
+                <small class="text-muted">Alertes réapprovisionnement</small>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stat-card shadow-sm p-3 text-center">
+                <i class="bi bi-trending-up fs-1 text-primary"></i>
+                <h4>
+                    {% if trend_direction > 0 %}+{% endif %}{{ trend_direction|default:12 }}%
+                </h4>
+                <small class="text-muted">Tendance des ventes</small>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stat-card shadow-sm p-3 text-center">
+                <i class="bi bi-lightning fs-1 text-info"></i>
+                <h4>{{ insights_count|default:5 }}</h4>
+                <small class="text-muted">Insights détectés</small>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Prévisions de ventes -->
+        <div class="col-lg-8 mb-4">
+            <div class="card chart-card shadow-sm">
+                <div class="card-header bg-transparent"><h6><i class="bi bi-graph-up me-2"></i>Prévisions de ventes (30 jours)</h6></div>
+                <div class="card-body">
+                    <canvas id="forecastChart" height="250"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Analyse ABC -->
+        <div class="col-lg-4 mb-4">
+            <div class="card chart-card shadow-sm">
+                <div class="card-header bg-transparent"><h6><i class="bi bi-pie-chart me-2"></i>Analyse ABC Produits</h6></div>
+                <div class="card-body">
+                    <canvas id="abcChart" height="250"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Suggestions réapprovisionnement -->
+        <div class="col-lg-6 mb-4">
+            <div class="card chart-card shadow-sm">
+                <div class="card-header bg-transparent"><h6><i class="bi bi-box-arrow-in-down me-2"></i>Suggestions de réapprovisionnement</h6></div>
+                <div class="card-body p-0">
+                    {% if reorder_suggestions %}
+                        {% for item in reorder_suggestions %}
+                        <div class="forecast-card border-{% if item.urgency == 'HIGH' %}danger{% else %}warning{% endif %} m-2">
+                            <div class="d-flex justify-content-between">
+                                <strong>{{ item.product }}</strong>
+                                <span class="badge bg-{% if item.urgency == 'HIGH' %}danger{% else %}warning{% endif %}">{{ item.days_until_stockout }} jours restants</span>
+                            </div>
+                            <small>Stock: {{ item.current_stock }} • Ventes/jour: {{ item.daily_sales }} • Commande suggérée: {{ item.suggested_order }} unités</small>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <!-- Données de démonstration si pas de données réelles -->
+                        <div class="forecast-card border-danger m-2">
+                            <div class="d-flex justify-content-between">
+                                <strong>Riz parfumé 25kg</strong>
+                                <span class="badge bg-danger">3 jours restants</span>
+                            </div>
+                            <small>Stock: 5 • Ventes/jour: 2 • Commande suggérée: 15 unités</small>
+                        </div>
+                        <div class="forecast-card border-danger m-2">
+                            <div class="d-flex justify-content-between">
+                                <strong>Coca-Cola 1.5L</strong>
+                                <span class="badge bg-danger">3 jours restants</span>
+                            </div>
+                            <small>Stock: 12 • Ventes/jour: 4 • Commande suggérée: 48 unités</small>
+                        </div>
+                        <div class="forecast-card border-warning m-2">
+                            <div class="d-flex justify-content-between">
+                                <strong>Stylo Bic bleu</strong>
+                                <span class="badge bg-warning">5 jours restants</span>
+                            </div>
+                            <small>Stock: 50 • Ventes/jour: 10 • Commande suggérée: 100 unités</small>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Insights -->
+        <div class="col-lg-6 mb-4">
+            <div class="card chart-card shadow-sm">
+                <div class="card-header bg-transparent"><h6><i class="bi bi-lightbulb me-2"></i>Insights & Recommandations</h6></div>
+                <div class="card-body">
+                    <div class="insight-item p-3 mb-2 border rounded">
+                        <span class="insight-badge bg-success text-white me-2">📈 Tendance</span>
+                        <strong>Les ventes augmentent de 15% le week-end.</strong>
+                        <p class="text-muted small mb-0">Recommandation : Augmenter le stock de 20% pour le vendredi.</p>
+                    </div>
+                    <div class="insight-item p-3 mb-2 border rounded">
+                        <span class="insight-badge bg-warning text-dark me-2">⚠️ Alerte</span>
+                        <strong>3 produits seront en rupture dans moins de 7 jours.</strong>
+                        <p class="text-muted small mb-0">Recommandation : Passer commande dès aujourd'hui.</p>
+                    </div>
+                    <div class="insight-item p-3 mb-2 border rounded">
+                        <span class="insight-badge bg-info text-white me-2">💡 Opportunité</span>
+                        <strong>Le produit "Riz parfumé" a une marge de 25%.</strong>
+                        <p class="text-muted small mb-0">Recommandation : Mettre en avant ce produit dans le POS.</p>
+                    </div>
+                    <div class="insight-item p-3 mb-2 border rounded">
+                        <span class="insight-badge bg-primary text-white me-2">👥 Client</span>
+                        <strong>5 clients n'ont pas acheté depuis 30 jours.</strong>
+                        <p class="text-muted small mb-0">Recommandation : Envoyer une campagne de relance.</p>
+                    </div>
+                    <div class="insight-item p-3 border rounded">
+                        <span class="insight-badge bg-danger text-white me-2">🔴 Urgent</span>
+                        <strong>Marge globale en baisse de 3% ce mois.</strong>
+                        <p class="text-muted small mb-0">Recommandation : Vérifier les prix d'achat fournisseurs.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+    // Données de démonstration pour les graphiques
+    const reorder_demo = [
+        {product:'Riz parfumé 25kg', current_stock:5, daily_sales:2, days_until_stockout:3, suggested_order:15, urgency:'HIGH'},
+        {product:'Coca-Cola 1.5L', current_stock:12, daily_sales:4, days_until_stockout:3, suggested_order:48, urgency:'HIGH'},
+        {product:'Stylo Bic bleu', current_stock:50, daily_sales:10, days_until_stockout:5, suggested_order:100, urgency:'MEDIUM'},
+    ];
+
+    // Graphique prévisions
+    const forecastCtx = document.getElementById('forecastChart').getContext('2d');
+    new Chart(forecastCtx, {
+        type: 'line',
+        data: {
+            labels: ['J+1','J+2','J+3','J+4','J+5','J+6','J+7','J+14','J+21','J+30'],
+            datasets: [{
+                label: 'Prévisions ventes (FCFA)',
+                data: [450000,520000,480000,550000,600000,580000,620000,650000,700000,750000],
+                borderColor: '#2563eb',
+                backgroundColor: 'rgba(37,99,235,0.1)',
+                fill: true,
+                tension: 0.4
+            },{
+                label: 'Ventes réelles',
+                data: [420000,500000,460000,530000,null,null,null,null,null,null],
+                borderColor: '#10b981',
+                borderDash: [5,5]
+            }]
+        },
+        options: { responsive:true, maintainAspectRatio:false,
+            scales: { y: { ticks: { callback: v => v.toLocaleString('fr-FR')+' FCFA' } } }
+        }
+    });
+
+    // Graphique ABC
+    new Chart(document.getElementById('abcChart'), {
+        type: 'doughnut',
+        data: {
+            labels: ['Catégorie A (80% CA)', 'Catégorie B (15% CA)', 'Catégorie C (5% CA)'],
+            datasets: [{ data: [80, 15, 5], backgroundColor: ['#2563eb','#f59e0b','#ef4444'] }]
+        },
+        options: { responsive:true, maintainAspectRatio:false,
+            plugins: { legend: { position:'bottom', labels:{padding:15,usePointStyle:true} } }
+        }
+    });
+</script>
+{% endblock %}

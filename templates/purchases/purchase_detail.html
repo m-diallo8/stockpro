@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% load currency_tags %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">Commande {{ order.order_number }}</h2>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'dashboard:index' %}">Accueil</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'purchases:purchase_list' %}">Commandes</a></li>
+                    <li class="breadcrumb-item active">{{ order.order_number }}</li>
+                </ol>
+            </nav>
+        </div>
+        <div class="btn-group">
+            <a href="{% url 'purchases:purchase_add_item' order.pk %}" class="btn btn-success">
+                <i class="bi bi-plus-lg me-1"></i>Ajouter produit
+            </a>
+            <a href="{% url 'purchases:purchase_receive' order.pk %}" class="btn btn-info">
+                <i class="bi bi-box-arrow-in-down me-1"></i>Réception
+            </a>
+            <a href="{% url 'purchases:purchase_payment' order.pk %}" class="btn btn-warning">
+                <i class="bi bi-cash me-1"></i>Paiement
+            </a>
+        </div>
+    </div>
+    
+    <div class="row mb-4">
+        <div class="col-md-3"><div class="card border-0 shadow-sm p-3 text-center"><small class="text-muted">Total</small><h5>{{ order.total_amount|fcfa }}</h5></div></div>
+        <div class="col-md-3"><div class="card border-0 shadow-sm p-3 text-center"><small class="text-muted">Payé</small><h5 class="text-success">{{ order.paid_amount|fcfa }}</h5></div></div>
+        <div class="col-md-3"><div class="card border-0 shadow-sm p-3 text-center"><small class="text-muted">Reste</small><h5 class="text-danger">{{ order.remaining_amount|fcfa }}</h5></div></div>
+        <div class="col-md-3"><div class="card border-0 shadow-sm p-3 text-center"><small class="text-muted">Statut</small><h5><span class="badge bg-info">{{ order.get_status_display }}</span></h5></div></div>
+    </div>
+    
+    <div class="card border-0 shadow-sm">
+        <div class="card-header"><h6 class="mb-0">Produits commandés</h6></div>
+        <div class="card-body p-0">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr><th>Produit</th><th>Qté cmd</th><th>Qté reçue</th><th>Prix unit.</th><th>Total</th></tr>
+                </thead>
+                <tbody>
+                    {% for item in items %}
+                    <tr>
+                        <td>{{ item.product.name }}</td>
+                        <td>{{ item.quantity }}</td>
+                        <td>{{ item.received_quantity }}</td>
+                        <td>{{ item.unit_price|fcfa }}</td>
+                        <td class="fw-bold">{{ item.total_price|fcfa }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="5" class="text-center py-3">Aucun produit ajouté</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="container-fluid p-4">
+    <div class="row"><div class="col-lg-6 mx-auto">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-success text-white pt-3 px-4"><h5 class="mb-0"><i class="bi bi-cart-plus me-2"></i>{{ title }}</h5></div>
+            <div class="card-body px-4">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3"><label class="form-label">Client</label>{{ form.customer }}</div>
+                    <div class="mb-3"><label class="form-label">Entrepôt</label>{{ form.warehouse }}</div>
+                    <div class="mb-3"><label class="form-label">Type</label>{{ form.sale_type }}</div>
+                    <div class="mb-3"><label class="form-label">Remise (%)</label>{{ form.discount_percent }}</div>
+                    <div class="d-flex justify-content-end gap-2">
+                        <a href="{% url 'sales:sale_list' %}" class="btn btn-light">Annuler</a>
+                        <button type="submit" class="btn btn-success"><i class="bi bi-check-circle me-2"></i>Créer la vente</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div></div>
+</div>
+{% endblock %}

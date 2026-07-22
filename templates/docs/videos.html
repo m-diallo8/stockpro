@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block title %}Tutoriels Vidéo{% endblock %}
+{% block content %}
+<div class="container-fluid p-4">
+    <h1 class="mb-4"><i class="bi bi-play-circle me-2 text-danger"></i>Tutoriels Vidéo</h1>
+    
+    {% if beginner %}
+    <h3 class="mb-3"><span class="badge bg-success">Débutant</span></h3>
+    <div class="row mb-4">
+        {% for video in beginner %}
+        <div class="col-md-4 mb-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <h5>{{ video.title }}</h5>
+                    <p class="text-muted small">{{ video.description|truncatechars:100 }}</p>
+                    <span class="badge bg-info">{{ video.duration }}</span>
+                    <span class="badge bg-secondary">{{ video.module }}</span>
+                    {% if video.video_url %}
+                    <a href="{{ video.video_url }}" target="_blank" class="btn btn-danger btn-sm mt-2">
+                        <i class="bi bi-play-fill me-1"></i>Regarder
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    
+    {% if intermediate %}
+    <h3 class="mb-3"><span class="badge bg-warning text-dark">Intermédiaire</span></h3>
+    <div class="row mb-4">
+        {% for video in intermediate %}
+        <div class="col-md-4 mb-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <h5>{{ video.title }}</h5>
+                    <p class="text-muted small">{{ video.description|truncatechars:100 }}</p>
+                    <span class="badge bg-info">{{ video.duration }}</span>
+                    {% if video.video_url %}
+                    <a href="{{ video.video_url }}" target="_blank" class="btn btn-danger btn-sm mt-2">
+                        <i class="bi bi-play-fill me-1"></i>Regarder
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    
+    {% if advanced %}
+    <h3 class="mb-3"><span class="badge bg-danger">Avancé</span></h3>
+    <div class="row">
+        {% for video in advanced %}
+        <div class="col-md-4 mb-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <h5>{{ video.title }}</h5>
+                    <p class="text-muted small">{{ video.description|truncatechars:100 }}</p>
+                    <span class="badge bg-info">{{ video.duration }}</span>
+                    {% if video.video_url %}
+                    <a href="{{ video.video_url }}" target="_blank" class="btn btn-danger btn-sm mt-2">
+                        <i class="bi bi-play-fill me-1"></i>Regarder
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

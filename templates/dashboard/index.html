@@ -1,0 +1,247 @@
+{% extends 'base.html' %}
+{% load currency_tags %}
+{% load static %}
+
+{% block title %}Tableau de bord{% endblock %}
+
+{% block extra_css %}
+<link href="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.css" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-4">
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">Tableau de bord</h2>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item active">Accueil</li>
+                </ol>
+            </nav>
+        </div>
+        <div>
+            <span class="text-muted">
+                <i class="bi bi-clock"></i> {{ current_time|date:"d/m/Y H:i" }}
+            </span>
+        </div>
+    </div>
+    
+    <!-- Quick Stats Cards -->
+    <div class="row mb-4">
+        <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6 mb-3">
+            <div class="card border-0 shadow-sm stat-card h-100">
+                <div class="card-body text-center">
+                    <div class="stat-icon bg-primary bg-opacity-10 text-primary mx-auto mb-2">
+                        <i class="bi bi-cart-check fs-4"></i>
+                    </div>
+                    <h5 class="mb-0">{{ sales_today|fcfa }}</h5>
+                    <small class="text-muted">Ventes du jour ({{ sales_today_count }})</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6 mb-3">
+            <div class="card border-0 shadow-sm stat-card h-100">
+                <div class="card-body text-center">
+                    <div class="stat-icon bg-success bg-opacity-10 text-success mx-auto mb-2">
+                        <i class="bi bi-graph-up fs-4"></i>
+                    </div>
+                    <h5 class="mb-0">{{ sales_month|fcfa }}</h5>
+                    <small class="text-muted">Ventes du mois ({{ sales_month_count }})</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6 mb-3">
+            <div class="card border-0 shadow-sm stat-card h-100">
+                <div class="card-body text-center">
+                    <div class="stat-icon bg-warning bg-opacity-10 text-warning mx-auto mb-2">
+                        <i class="bi bi-truck fs-4"></i>
+                    </div>
+                    <h5 class="mb-0">{{ purchases_month|fcfa }}</h5>
+                    <small class="text-muted">Achats du mois</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6 mb-3">
+            <div class="card border-0 shadow-sm stat-card h-100">
+                <div class="card-body text-center">
+                    <div class="stat-icon bg-info bg-opacity-10 text-info mx-auto mb-2">
+                        <i class="bi bi-piggy-bank fs-4"></i>
+                    </div>
+                    <h5 class="mb-0 {% if profit >= 0 %}text-success{% else %}text-danger{% endif %}">{{ profit|fcfa }}</h5>
+                    <small class="text-muted">Bénéfice du mois</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6 mb-3">
+            <div class="card border-0 shadow-sm stat-card h-100">
+                <div class="card-body text-center">
+                    <div class="stat-icon bg-danger bg-opacity-10 text-danger mx-auto mb-2">
+                        <i class="bi bi-exclamation-diamond fs-4"></i>
+                    </div>
+                    <h5 class="mb-0">{{ out_of_stock }}</h5>
+                    <small class="text-muted">Ruptures</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6 mb-3">
+            <div class="card border-0 shadow-sm stat-card h-100">
+                <div class="card-body text-center">
+                    <div class="stat-icon bg-secondary bg-opacity-10 text-secondary mx-auto mb-2">
+                        <i class="bi bi-box-seam fs-4"></i>
+                    </div>
+                    <h5 class="mb-0">{{ stock_value|fcfa }}</h5>
+                    <small class="text-muted">Valeur stock</small>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Charts Row -->
+    <div class="row mb-4">
+        <div class="col-lg-8 mb-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-transparent border-0 pt-3 px-3">
+                    <h6 class="mb-0"><i class="bi bi-graph-up me-2"></i>Ventes des 7 derniers jours</h6>
+                </div>
+                <div class="card-body">
+                    <canvas id="salesChart" height="250"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4 mb-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-transparent border-0 pt-3 px-3">
+                    <h6 class="mb-0"><i class="bi bi-trophy me-2"></i>Top 5 Produits</h6>
+                </div>
+                <div class="card-body">
+                    <canvas id="productsChart" height="250"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Lists Row -->
+    <div class="row">
+        <!-- Dernières ventes -->
+        <div class="col-lg-4 mb-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-transparent border-0 pt-3 px-3 d-flex justify-content-between">
+                    <h6 class="mb-0"><i class="bi bi-cart me-2"></i>Dernières ventes</h6>
+                    <a href="{% url 'sales:sale_list' %}" class="btn btn-sm btn-outline-primary">Voir tout</a>
+                </div>
+                <div class="card-body p-0">
+                    {% for sale in last_sales %}
+                    <div class="border-bottom p-2 px-3">
+                        <div class="d-flex justify-content-between">
+                            <strong>{{ sale.sale_number }}</strong>
+                            <span class="text-success">{{ sale.total_amount|fcfa }}</span>
+                        </div>
+                        <small class="text-muted">{{ sale.sale_date|date:"d/m/Y H:i" }} - {{ sale.customer.full_name|default:"Client divers" }}</small>
+                    </div>
+                    {% empty %}
+                    <p class="text-muted text-center py-3">Aucune vente</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Dernières factures -->
+        <div class="col-lg-4 mb-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-transparent border-0 pt-3 px-3 d-flex justify-content-between">
+                    <h6 class="mb-0"><i class="bi bi-receipt me-2"></i>Dernières factures</h6>
+                    <a href="{% url 'invoices:invoice_list' %}" class="btn btn-sm btn-outline-primary">Voir tout</a>
+                </div>
+                <div class="card-body p-0">
+                    {% for invoice in last_invoices %}
+                    <div class="border-bottom p-2 px-3">
+                        <div class="d-flex justify-content-between">
+                            <strong>{{ invoice.invoice_number }}</strong>
+                            <span>{{ invoice.total_amount|fcfa }}</span>
+                        </div>
+                        <small class="text-muted">{{ invoice.invoice_date|date:"d/m/Y" }} - {{ invoice.customer.full_name }}</small>
+                    </div>
+                    {% empty %}
+                    <p class="text-muted text-center py-3">Aucune facture</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Derniers mouvements -->
+        <div class="col-lg-4 mb-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-transparent border-0 pt-3 px-3 d-flex justify-content-between">
+                    <h6 class="mb-0"><i class="bi bi-arrow-repeat me-2"></i>Mouvements récents</h6>
+                    <a href="{% url 'inventory:movement_list' %}" class="btn btn-sm btn-outline-primary">Voir tout</a>
+                </div>
+                <div class="card-body p-0">
+                    {% for mov in last_movements %}
+                    <div class="border-bottom p-2 px-3">
+                        <div class="d-flex justify-content-between">
+                            <strong>{{ mov.product.name|truncatechars:25 }}</strong>
+                            <span class="badge bg-{% if mov.movement_type == 'IN' %}success{% elif mov.movement_type == 'OUT' %}danger{% else %}info{% endif %}">
+                                {{ mov.get_movement_type_display }} x{{ mov.quantity }}
+                            </span>
+                        </div>
+                        <small class="text-muted">{{ mov.created_at|date:"d/m/Y H:i" }}</small>
+                    </div>
+                    {% empty %}
+                    <p class="text-muted text-center py-3">Aucun mouvement</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+    // Sales Chart
+    const salesCtx = document.getElementById('salesChart').getContext('2d');
+    new Chart(salesCtx, {
+        type: 'bar',
+        data: {
+            labels: {{ sales_chart_labels|safe }},
+            datasets: [{
+                label: 'Ventes (FCFA)',
+                data: {{ sales_chart_data|safe }},
+                backgroundColor: 'rgba(37, 99, 235, 0.7)',
+                borderColor: 'rgba(37, 99, 235, 1)',
+                borderWidth: 1,
+                borderRadius: 5
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                y: { beginAtZero: true, ticks: { callback: function(v) { return v.toLocaleString('fr-FR') + ' FCFA'; } } }
+            }
+        }
+    });
+    
+    // Products Chart
+    const productsCtx = document.getElementById('productsChart').getContext('2d');
+    new Chart(productsCtx, {
+        type: 'doughnut',
+        data: {
+            labels: {{ stock_labels|safe }},
+            datasets: [{
+                data: {{ stock_data|safe }},
+                backgroundColor: ['#2563eb', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6'],
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 10 } } } }
+        }
+    });
+</script>
+{% endblock %}

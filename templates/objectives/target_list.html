@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% load currency_tags %}
+{% block title %}Objectifs{% endblock %}
+{% block content %}
+<div class="container-fluid p-4">
+    <div class="d-flex justify-content-between mb-3">
+        <h2><i class="bi bi-bullseye me-2"></i>Objectifs Commerciaux</h2>
+        <a href="{% url 'objectives:create' %}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Nouvel Objectif</a>
+    </div>
+    <div class="row">
+        {% for t in targets %}
+        <div class="col-md-4 mb-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <h5>{{ t.name }}</h5>
+                    <p>{{ t.get_target_type_display }} - {{ t.get_period_display }}</p>
+                    <div class="progress mb-2" style="height:20px;"><div class="progress-bar bg-{% if t.progress_percentage >= 100 %}success{% elif t.progress_percentage >= 50 %}primary{% else %}warning{% endif %}" style="width:{{ t.progress_percentage }}%">{{ t.progress_percentage }}%</div></div>
+                    <small>Objectif: {{ t.target_amount|fcfa }} | Réalisé: {{ t.achieved|fcfa }}</small><br>
+                    <small>Commission: {{ t.commission_earned|fcfa }}</small>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5"><p class="text-muted">Aucun objectif</p></div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

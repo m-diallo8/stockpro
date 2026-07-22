@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}Zones de livraison{% endblock %}
+{% block content %}
+<div class="container-fluid p-4">
+    <div class="d-flex justify-content-between mb-3">
+        <h2><i class="bi bi-geo-alt me-2"></i>Zones de livraison</h2>
+        <a href="{% url 'delivery:zone_create' %}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Nouvelle</a>
+    </div>
+    <div class="row">
+        {% for z in zones %}
+        <div class="col-md-3 mb-3">
+            <div class="card border-0 shadow-sm text-center p-3">
+                <h5>{{ z.name }}</h5>
+                <p class="text-success fw-bold">{{ z.fee }} FCFA</p>
+                <small>Délai estimé: {{ z.estimated_days }} jour(s)</small>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-4"><p class="text-muted">Aucune zone</p></div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

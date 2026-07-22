@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% load currency_tags %}
+{% block title %}Émettre Facture{% endblock %}
+{% block content %}
+<div class="container-fluid p-4">
+    <div class="row"><div class="col-lg-6 mx-auto">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body text-center py-5">
+                <i class="bi bi-check-circle text-info" style="font-size:4rem;"></i>
+                <h3>Émettre la facture ?</h3>
+                <p>{{ invoice.invoice_number }} - Total : {{ invoice.total_amount|fcfa }}</p>
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="d-flex justify-content-center gap-2">
+                        <a href="{% url 'invoices:invoice_detail' invoice.pk %}" class="btn btn-light">Annuler</a>
+                        <button type="submit" class="btn btn-info"><i class="bi bi-check-circle me-2"></i>Émettre</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div></div>
+</div>
+{% endblock %}

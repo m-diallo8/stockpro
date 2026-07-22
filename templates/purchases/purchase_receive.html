@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+
+{% block title %}Réception{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">Réception : {{ order.order_number }}</h2>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'dashboard:index' %}">Accueil</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'purchases:purchase_list' %}">Commandes</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'purchases:purchase_detail' order.pk %}">{{ order.order_number }}</a></li>
+                    <li class="breadcrumb-item active">Réception</li>
+                </ol>
+            </nav>
+        </div>
+        <a href="{% url 'purchases:purchase_detail' order.pk %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-2"></i>Retour
+        </a>
+    </div>
+    
+    <div class="alert alert-info">
+        <i class="bi bi-info-circle me-2"></i>
+        <strong>Fournisseur :</strong> {{ order.supplier.company_name }} |
+        <strong>Entrepôt :</strong> {{ order.warehouse.name }}
+    </div>
+    
+    <form method="post">
+        {% csrf_token %}
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="bi bi-box-arrow-in-down me-2"></i>Réception des produits</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Produit</th>
+                                <th class="text-center">Commandé</th>
+                                <th class="text-center">Déjà reçu</th>
+                                <th class="text-center">Reste à recevoir</th>
+                                <th class="text-center">Quantité reçue</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in items %}
+                            <tr>
+                                <td>
+                                    <strong>{{ item.product.name }}</strong>
+                                    <br><small class="text-muted">{{ item.product.sku }}</small>
+                                </td>
+                                <td class="text-center">{{ item.quantity }}</td>
+                                <td class="text-center">
+                                    <span class="badge bg-success">{{ item.received_quantity }}</span>
+                                </td>
+                                <td class="text-center">
+                                    {% if item.remaining > 0 %}
+                                    <span class="badge bg-warning text-dark">{{ item.remaining }}</span>
+                                    {% else %}
+                                    <span class="badge bg-success">Complète</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-center" style="width:150px;">
+                                    <input type="number" 
+                                            name="received_{{ item.id }}" 
+                                            class="form-control form-control-sm text-center" 
+                                            min="0" 
+                                            max="{{ item.remaining }}" 
+                                            value="0">
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5" class="text-center py-4">
+                                    <i class="bi bi-inbox text-muted" style="font-size:2rem;"></i>
+                                    <p class="text-muted mt-2 mb-0">Aucun produit dans cette commande</p>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="card-footer bg-light text-end">
+                <a href="{% url 'purchases:purchase_detail' order.pk %}" class="btn btn-light">
+                    <i class="bi bi-x-circle me-2"></i>Annuler
+                </a>
+                <button type="submit" class="btn btn-info text-white">
+                    <i class="bi bi-check-circle me-2"></i>Enregistrer la réception
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}

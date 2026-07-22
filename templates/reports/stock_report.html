@@ -1,0 +1,15 @@
+{% extends 'base.html' %}{% load currency_tags %}
+{% block title %}Rapport Stock{% endblock %}
+{% block content %}
+<div class="container-fluid p-4">
+    <div class="d-flex justify-content-between mb-4">
+        <h2>Rapport de Stock</h2>
+        <div>
+            <a href="{% url 'reports:export_csv' 'stock' %}" class="btn btn-outline-success btn-sm"><i class="bi bi-file-earmark-spreadsheet me-1"></i>CSV</a>
+            <a href="{% url 'reports:export_excel' 'stock' %}" class="btn btn-outline-primary btn-sm"><i class="bi bi-file-earmark-excel me-1"></i>Excel</a>
+        </div>
+    </div>
+    <div class="card border-0 shadow-sm mb-3"><div class="card-body text-center"><h4>Valeur totale du stock : {{ total_value|fcfa }}</h4></div></div>
+    <div class="card border-0 shadow-sm"><div class="card-body p-0"><table class="table mb-0"><thead><tr><th>Produit</th><th>SKU</th><th>Entrepôt</th><th>Qté</th><th>Valeur</th></tr></thead><tbody>{% for item in stock_items %}<tr><td>{{ item.product.name }}</td><td>{{ item.product.sku }}</td><td>{{ item.warehouse.name }}</td><td>{{ item.quantity }}</td><td>{{ item.stock_value|fcfa }}</td></tr>{% endfor %}</tbody></table></div></div>
+</div>
+{% endblock %}

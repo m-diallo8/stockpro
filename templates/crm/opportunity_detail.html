@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% load currency_tags %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">{{ opportunity.title }}</h2>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'dashboard:index' %}">Accueil</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'crm:opportunity_list' %}">Opportunités</a></li>
+                    <li class="breadcrumb-item active">{{ opportunity.title|truncatechars:30 }}</li>
+                </ol>
+            </nav>
+        </div>
+        <a href="{% url 'crm:activity_create' %}" class="btn btn-primary btn-sm">
+            <i class="bi bi-plus-lg me-1"></i>Ajouter activité
+        </a>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header"><h6>Détails</h6></div>
+                <div class="card-body">
+                    <div class="row mb-2">
+                        <div class="col-sm-3 text-muted">Client</div>
+                        <div class="col-sm-9"><strong>{{ opportunity.customer.full_name }}</strong></div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-sm-3 text-muted">Étape</div>
+                        <div class="col-sm-9"><span class="badge bg-info">{{ opportunity.get_stage_display }}</span></div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-sm-3 text-muted">Montant</div>
+                        <div class="col-sm-9"><strong>{{ opportunity.amount|fcfa }}</strong></div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-sm-3 text-muted">Probabilité</div>
+                        <div class="col-sm-9">{{ opportunity.probability }}%</div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-sm-3 text-muted">Assigné à</div>
+                        <div class="col-sm-9">{{ opportunity.assigned_to.get_full_name|default:"-" }}</div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-sm-3 text-muted">Date clôture</div>
+                        <div class="col-sm-9">{{ opportunity.expected_close_date|date:"d/m/Y"|default:"-" }}</div>
+                    </div>
+                    {% if opportunity.description %}
+                    <hr>
+                    <p>{{ opportunity.description|linebreaks }}</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header"><h6>Activités ({{ activities|length }})</h6></div>
+                <div class="card-body p-0">
+                    {% for act in activities %}
+                    <div class="p-2 border-bottom">
+                        <strong>{{ act.subject }}</strong>
+                        <br><small class="text-muted">{{ act.get_activity_type_display }} - {{ act.due_date|date:"d/m/Y H:i"|default:"-" }}</small>
+                    </div>
+                    {% empty %}
+                    <p class="text-muted text-center py-3">Aucune activité</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,308 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Modifier mon Profil{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-4">
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">Modifier mon Profil</h2>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'dashboard:index' %}">Accueil</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'accounts:profile' %}">Profil</a></li>
+                    <li class="breadcrumb-item active">Modifier</li>
+                </ol>
+            </nav>
+        </div>
+        <a href="{% url 'accounts:profile' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-2"></i>Retour
+        </a>
+    </div>
+    
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-transparent border-0 pt-4 px-4">
+                    <h5 class="mb-0">
+                        <i class="bi bi-person-gear me-2"></i>Informations du profil
+                    </h5>
+                </div>
+                <div class="card-body px-4">
+                    <form method="post" enctype="multipart/form-data" novalidate>
+                        {% csrf_token %}
+                        
+                        {% if user_form.errors or profile_form.errors %}
+                        <div class="alert alert-danger">
+                            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                            <strong>Erreur !</strong> Veuillez corriger les erreurs ci-dessous.
+                        </div>
+                        {% endif %}
+                        
+                        <!-- User Form -->
+                        <h6 class="text-primary mb-3">Informations du compte</h6>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="{{ user_form.username.id_for_label }}" class="form-label">
+                                    Nom d'utilisateur *
+                                </label>
+                                {{ user_form.username }}
+                                {% if user_form.username.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ user_form.username.errors.0 }}
+                                </div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label for="{{ user_form.email.id_for_label }}" class="form-label">
+                                    Email *
+                                </label>
+                                {{ user_form.email }}
+                                {% if user_form.email.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ user_form.email.errors.0 }}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="{{ user_form.first_name.id_for_label }}" class="form-label">
+                                    Prénom *
+                                </label>
+                                {{ user_form.first_name }}
+                                {% if user_form.first_name.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ user_form.first_name.errors.0 }}
+                                </div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label for="{{ user_form.last_name.id_for_label }}" class="form-label">
+                                    Nom *
+                                </label>
+                                {{ user_form.last_name }}
+                                {% if user_form.last_name.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ user_form.last_name.errors.0 }}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="{{ user_form.phone.id_for_label }}" class="form-label">
+                                    Téléphone
+                                </label>
+                                {{ user_form.phone }}
+                                {% if user_form.phone.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ user_form.phone.errors.0 }}
+                                </div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label for="{{ user_form.role.id_for_label }}" class="form-label">
+                                    Rôle
+                                </label>
+                                {{ user_form.role }}
+                                {% if user_form.role.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ user_form.role.errors.0 }}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="{{ user_form.avatar.id_for_label }}" class="form-label">
+                                Photo de profil
+                            </label>
+                            {{ user_form.avatar }}
+                            {% if user_form.avatar.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ user_form.avatar.errors.0 }}
+                            </div>
+                            {% endif %}
+                            {% if user.avatar %}
+                            <div class="mt-2">
+                                <img src="{{ user.avatar.url }}" alt="Avatar actuel" class="rounded-circle" width="60">
+                                <small class="text-muted ms-2">Photo actuelle</small>
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <hr class="my-4">
+                        
+                        <!-- Profile Form -->
+                        <h6 class="text-primary mb-3">Informations personnelles</h6>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="{{ profile_form.birth_date.id_for_label }}" class="form-label">
+                                    Date de naissance
+                                </label>
+                                {{ profile_form.birth_date }}
+                                {% if profile_form.birth_date.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ profile_form.birth_date.errors.0 }}
+                                </div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label for="{{ profile_form.national_id.id_for_label }}" class="form-label">
+                                    Numéro CNI
+                                </label>
+                                {{ profile_form.national_id }}
+                                {% if profile_form.national_id.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ profile_form.national_id.errors.0 }}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="{{ profile_form.address.id_for_label }}" class="form-label">
+                                Adresse
+                            </label>
+                            {{ profile_form.address }}
+                            {% if profile_form.address.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ profile_form.address.errors.0 }}
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="{{ profile_form.city.id_for_label }}" class="form-label">
+                                    Ville
+                                </label>
+                                {{ profile_form.city }}
+                                {% if profile_form.city.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ profile_form.city.errors.0 }}
+                                </div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label for="{{ profile_form.language.id_for_label }}" class="form-label">
+                                    Langue
+                                </label>
+                                {{ profile_form.language }}
+                                {% if profile_form.language.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ profile_form.language.errors.0 }}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <hr class="my-4">
+                        
+                        <h6 class="text-primary mb-3">Contact d'urgence</h6>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="{{ profile_form.emergency_contact_name.id_for_label }}" class="form-label">
+                                    Nom du contact
+                                </label>
+                                {{ profile_form.emergency_contact_name }}
+                                {% if profile_form.emergency_contact_name.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ profile_form.emergency_contact_name.errors.0 }}
+                                </div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label for="{{ profile_form.emergency_contact.id_for_label }}" class="form-label">
+                                    Téléphone du contact
+                                </label>
+                                {{ profile_form.emergency_contact }}
+                                {% if profile_form.emergency_contact.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ profile_form.emergency_contact.errors.0 }}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <hr class="my-4">
+                        
+                        <h6 class="text-primary mb-3">Préférences</h6>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="{{ profile_form.theme.id_for_label }}" class="form-label">
+                                    Thème
+                                </label>
+                                {{ profile_form.theme }}
+                                {% if profile_form.theme.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ profile_form.theme.errors.0 }}
+                                </div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-check mt-4">
+                                    {{ profile_form.notifications_enabled }}
+                                    <label class="form-check-label" for="{{ profile_form.notifications_enabled.id_for_label }}">
+                                        Activer les notifications
+                                    </label>
+                                    {% if profile_form.notifications_enabled.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ profile_form.notifications_enabled.errors.0 }}
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Submit Buttons -->
+                        <div class="d-flex justify-content-end gap-2 mt-4">
+                            <a href="{% url 'accounts:profile' %}" class="btn btn-light">
+                                <i class="bi bi-x-circle me-2"></i>Annuler
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-circle me-2"></i>Enregistrer les modifications
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Preview avatar before upload
+    document.getElementById('{{ user_form.avatar.id_for_label }}').addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                // Create or update preview
+                let preview = document.getElementById('avatar-preview');
+                if (!preview) {
+                    preview = document.createElement('img');
+                    preview.id = 'avatar-preview';
+                    preview.className = 'rounded-circle mt-2';
+                    preview.width = 80;
+                    preview.height = 80;
+                    e.target.parentNode.appendChild(preview);
+                }
+                preview.src = e.target.result;
+            }
+            reader.readAsDataURL(file);
+        }
+    });
+</script>
+{% endblock %}

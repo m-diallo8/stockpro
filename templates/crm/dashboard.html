@@ -1,0 +1,124 @@
+{% extends 'base.html' %}{% load static %}{% load currency_tags %}
+{% block title %}CRM - Relation Client{% endblock %}
+{% block extra_css %}
+<style>
+    .crm-header { background: linear-gradient(135deg, #7c3aed, #8b5cf6); border-radius: 20px; color: #fff; padding: 30px; margin-bottom: 24px; }
+    .stat-card { border-radius: 16px; transition: all 0.3s; border: none; }
+    .stat-card:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0,0,0,0.1); }
+    .pipeline-stage { padding: 15px; border-radius: 12px; margin-bottom: 10px; border-left: 4px solid; }
+    .stage-prospecting { border-color: #8b5cf6; background: #f5f3ff; }
+    .stage-qualification { border-color: #3b82f6; background: #eff6ff; }
+    .stage-proposal { border-color: #f59e0b; background: #fffbeb; }
+    .stage-negotiation { border-color: #ef4444; background: #fef2f2; }
+    .stage-won { border-color: #10b981; background: #ecfdf5; }
+    .activity-timeline { position: relative; padding-left: 30px; }
+    .activity-timeline::before { content: ''; position: absolute; left: 10px; top: 0; bottom: 0; width: 2px; background: #e2e8f0; }
+    .timeline-dot { position: absolute; left: 2px; width: 18px; height: 18px; border-radius: 50%; border: 3px solid #fff; }
+</style>
+{% endblock %}
+{% block content %}
+<div class="container-fluid p-4">
+    <!-- Header -->
+    <div class="crm-header">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h3><i class="bi bi-people-fill me-2"></i>CRM - Gestion de la Relation Client</h3>
+                <p class="mb-0 opacity-75">Suivez vos opportunités, contacts et activités commerciales</p>
+            </div>
+            <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                <a href="{% url 'crm:contact_create' %}" class="btn btn-light me-2"><i class="bi bi-person-plus me-1"></i>Contact</a>
+                <a href="{% url 'crm:opportunity_create' %}" class="btn btn-warning"><i class="bi bi-star me-1"></i>Opportunité</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- KPIs -->
+    <div class="row g-3 mb-4">
+        <div class="col-xl-3 col-md-6">
+            <div class="card stat-card shadow-sm p-3">
+                <div class="d-flex justify-content-between">
+                    <div><small class="text-muted">Total Opportunités</small><h3>{{ total_opportunities }}</h3></div>
+                    <div class="stat-icon bg-purple bg-opacity-10 text-purple rounded-circle p-3"><i class="bi bi-star-fill fs-4"></i></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="card stat-card shadow-sm p-3">
+                <div class="d-flex justify-content-between">
+                    <div><small class="text-muted">Gagnées</small><h3 class="text-success">{{ won_opportunities }}</h3></div>
+                    <div class="stat-icon bg-success bg-opacity-10 text-success rounded-circle p-3"><i class="bi bi-trophy fs-4"></i></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="card stat-card shadow-sm p-3">
+                <div class="d-flex justify-content-between">
+                    <div><small class="text-muted">Pipeline</small><h3 class="text-primary">{{ total_pipeline|fcfa }}</h3></div>
+                    <div class="stat-icon bg-primary bg-opacity-10 text-primary rounded-circle p-3"><i class="bi bi-graph-up fs-4"></i></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="card stat-card shadow-sm p-3">
+                <div class="d-flex justify-content-between">
+                    <div><small class="text-muted">Activités planifiées</small><h3 class="text-warning">{{ activities|length }}</h3></div>
+                    <div class="stat-icon bg-warning bg-opacity-10 text-warning rounded-circle p-3"><i class="bi bi-calendar-check fs-4"></i></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Pipeline -->
+        <div class="col-lg-5 mb-4">
+            <div class="card stat-card shadow-sm">
+                <div class="card-header bg-transparent d-flex justify-content-between">
+                    <h6><i class="bi bi-funnel me-2"></i>Pipeline des ventes</h6>
+                    <a href="{% url 'crm:opportunity_list' %}" class="btn btn-sm btn-outline-primary">Tout voir</a>
+                </div>
+                <div class="card-body">
+                    {% for opp in opportunities %}
+                    <a href="{% url 'crm:opportunity_detail' opp.pk %}" class="text-decoration-none">
+                        <div class="pipeline-stage stage-{{ opp.stage|lower|slice:':10' }}">
+                            <div class="d-flex justify-content-between">
+                                <strong>{{ opp.title|truncatechars:30 }}</strong>
+                                <span class="badge bg-{% if opp.stage == 'CLOSED_WON' %}success{% elif opp.stage == 'CLOSED_LOST' %}danger{% else %}info{% endif %}">{{ opp.get_stage_display }}</span>
+                            </div>
+                            <small>{{ opp.customer.full_name }} • {{ opp.amount|fcfa }} • {{ opp.probability }}%</small>
+                        </div>
+                    </a>
+                    {% empty %}
+                    <p class="text-muted text-center py-3">Aucune opportunité</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Activités -->
+        <div class="col-lg-7 mb-4">
+            <div class="card stat-card shadow-sm">
+                <div class="card-header bg-transparent d-flex justify-content-between">
+                    <h6><i class="bi bi-calendar-event me-2"></i>Activités planifiées</h6>
+                    <a href="{% url 'crm:activity_create' %}" class="btn btn-sm btn-outline-success"><i class="bi bi-plus"></i> Nouvelle</a>
+                </div>
+                <div class="card-body">
+                    <div class="activity-timeline">
+                        {% for act in activities %}
+                        <div class="mb-3 position-relative">
+                            <div class="timeline-dot bg-{% if act.activity_type == 'CALL' %}primary{% elif act.activity_type == 'MEETING' %}success{% elif act.activity_type == 'EMAIL' %}info{% else %}warning{% endif %}" style="top:5px;"></div>
+                            <div class="ms-3">
+                                <strong>{{ act.subject }}</strong>
+                                <span class="badge bg-secondary ms-1">{{ act.get_activity_type_display }}</span>
+                                <br><small class="text-muted">{{ act.customer.full_name }} • {{ act.due_date|date:"d/m/Y H:i" }}</small>
+                            </div>
+                        </div>
+                        {% empty %}
+                        <p class="text-muted text-center">Aucune activité planifiée</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

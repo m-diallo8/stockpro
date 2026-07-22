@@ -1,0 +1,39 @@
+{% extends "admin/delete_confirmation.html" %}
+{% load i18n static %}
+
+{% block extrastyle %}
+{{ block.super }}
+<style>
+    .delete-confirmation {
+        max-width: 600px;
+        margin: 0 auto;
+        text-align: center;
+        padding: 40px;
+        background: #fff;
+        border-radius: 16px;
+        border: 1px solid #e2e8f0;
+    }
+    
+    .delete-confirmation h1 {
+        color: #ef4444;
+        font-size: 1.5rem;
+    }
+    
+    .delete-confirmation input[type="submit"] {
+        background: #ef4444 !important;
+        font-size: 1rem !important;
+        padding: 12px 30px !important;
+    }
+    
+    .cancel-link {
+        display: inline-block;
+        padding: 12px 30px;
+        background: #f1f5f9;
+        border-radius: 10px;
+        color: #64748b;
+        text-decoration: none;
+        margin-right: 10px;
+        font-weight: 500;
+    }
+</style>
+{% endblock %}

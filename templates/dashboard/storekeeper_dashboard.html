@@ -1,0 +1,49 @@
+﻿{% extends 'base.html' %}{% load static %}{% load currency_tags %}
+{% block title %}Tableau de bord - Magasinier{% endblock %}
+{% block extra_css %}
+<style>
+    .welcome-banner { background: linear-gradient(135deg, #d97706, #f59e0b); border-radius: 20px; color: #fff; padding: 25px; margin-bottom: 24px; }
+    .stat-card { border-radius: 16px; transition: all 0.3s; border: none; }
+    .stat-card:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0,0,0,0.1) !important; }
+    .stat-icon { width: 45px; height: 45px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; }
+    .reorder-item { border-left: 4px solid #ef4444; }
+</style>
+{% endblock %}
+{% block content %}
+<div class="container-fluid p-4">
+    <div class="welcome-banner">
+        <h4>👋 Bonjour, {{ user.get_full_name|default:user.username }} !</h4>
+        <p class="mb-0 opacity-75">{{ current_time|date:"l d F Y" }} • Magasinier</p>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-3"><div class="card stat-card shadow-sm p-3 text-center"><div class="stat-icon bg-primary bg-opacity-10 text-primary mx-auto mb-2"><i class="bi bi-box"></i></div><h5>{{ total_products }}</h5><small>Produits actifs</small></div></div>
+        <div class="col-md-3"><div class="card stat-card shadow-sm p-3 text-center"><div class="stat-icon bg-success bg-opacity-10 text-success mx-auto mb-2"><i class="bi bi-cash-stack"></i></div><h5>{{ stock_value|fcfa }}</h5><small>Valeur stock</small></div></div>
+        <div class="col-md-3"><div class="card stat-card shadow-sm p-3 text-center"><div class="stat-icon bg-warning bg-opacity-10 text-warning mx-auto mb-2"><i class="bi bi-exclamation-triangle"></i></div><h5>{{ low_stock }}</h5><small>Stock faible</small></div></div>
+        <div class="col-md-3"><div class="card stat-card shadow-sm p-3 text-center"><div class="stat-icon bg-danger bg-opacity-10 text-danger mx-auto mb-2"><i class="bi bi-x-circle"></i></div><h5>{{ out_stock }}</h5><small>En rupture</small></div></div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-6 mb-3">
+            <div class="card stat-card shadow-sm">
+                <div class="card-header bg-transparent d-flex justify-content-between"><h6>⚠️ À réapprovisionner</h6><a href="{% url 'inventory:stock_list' %}" class="btn btn-sm btn-outline-warning">Voir stock</a></div>
+                <div class="card-body p-0">
+                    {% for item in to_reorder %}
+                    <div class="p-2 border-bottom reorder-item d-flex justify-content-between"><div><strong>{{ item.product.name }}</strong><br><small>{{ item.warehouse.name }} • {{ item.quantity }}/{{ item.min_quantity }}</small></div><a href="{% url 'inventory:stock_entry' %}" class="btn btn-sm btn-success">Entrée</a></div>
+                    {% empty %}<p class="text-success p-3"><i class="bi bi-check-circle me-1"></i>Tout le stock est OK</p>{% endfor %}
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6 mb-3">
+            <div class="card stat-card shadow-sm">
+                <div class="card-header bg-transparent"><h6>📋 Derniers mouvements</h6></div>
+                <div class="card-body p-0">
+                    {% for m in last_movements %}
+                    <div class="p-2 border-bottom"><strong>{{ m.product.name|truncatechars:25 }}</strong> • <span class="badge bg-{% if m.movement_type == 'IN' %}success{% elif m.movement_type == 'OUT' %}danger{% else %}info{% endif %}">{{ m.get_movement_type_display }} x{{ m.quantity }}</span><br><small>{{ m.warehouse.name }} • {{ m.created_at|date:"d/m H:i" }}</small></div>
+                    {% empty %}<p class="text-muted p-3">Aucun mouvement</p>{% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

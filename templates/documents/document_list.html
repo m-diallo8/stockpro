@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}Documents{% endblock %}
+{% block content %}
+<div class="container-fluid p-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="bi bi-folder2-open me-2"></i>Documents</h2>
+        <a href="{% url 'documents:upload' %}" class="btn btn-primary"><i class="bi bi-cloud-upload me-1"></i>Télécharger</a>
+    </div>
+    <div class="row">
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm mb-3">
+                <div class="card-header"><h6><i class="bi bi-folder me-2"></i>Dossiers</h6></div>
+                <div class="list-group list-group-flush">
+                    <a href="{% url 'documents:list' %}" class="list-group-item list-group-item-action active">Tous</a>
+                    {% for f in folders %}
+                    <a href="#" class="list-group-item list-group-item-action"><i class="bi bi-folder2 me-1"></i>{{ f.name }}</a>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        <div class="col-md-9">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-0">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light"><tr><th>Titre</th><th>Type</th><th>Taille</th><th>Version</th><th>Signé</th><th>Date</th></tr></thead>
+                        <tbody>
+                            {% for d in documents %}
+                            <tr>
+                                <td><i class="bi bi-file-earmark me-1"></i><strong>{{ d.title }}</strong></td>
+                                <td><span class="badge bg-info">{{ d.file_type|default:"-" }}</span></td>
+                                <td>{{ d.file_size|filesizeformat }}</td>
+                                <td>v{{ d.version }}</td>
+                                <td>{% if d.is_signed %}<span class="badge bg-success"><i class="bi bi-check"></i></span>{% else %}<span class="badge bg-secondary">-</span>{% endif %}</td>
+                                <td>{{ d.created_at|date:"d/m/Y" }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="6" class="text-center py-4">Aucun document</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

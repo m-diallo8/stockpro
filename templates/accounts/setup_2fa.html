@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}Configurer 2FA{% endblock %}
+{% block content %}
+<div class="container-fluid p-4">
+    <div class="row"><div class="col-lg-6 mx-auto">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-primary text-white"><h5 class="mb-0"><i class="bi bi-shield-check me-2"></i>Authentification à deux facteurs</h5></div>
+            <div class="card-body text-center p-4">
+                {% if two_factor.is_enabled %}
+                    <i class="bi bi-shield-check text-success" style="font-size:4rem;"></i>
+                    <h4 class="mt-3">2FA Activée</h4>
+                    <p>Votre compte est protégé par l'authentification à deux facteurs.</p>
+                    <form method="post" class="mt-3">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="disable">
+                        <button type="submit" class="btn btn-danger"><i class="bi bi-shield-x me-2"></i>Désactiver 2FA</button>
+                    </form>
+                {% else %}
+                    <p>Scannez ce QR code avec Google Authenticator ou une application compatible :</p>
+                    <img src="data:image/png;base64,{{ qr_code }}" alt="QR Code" class="img-fluid mb-3" style="max-width:250px;">
+                    <p><strong>Clé secrète :</strong> <code>{{ secret_key }}</code></p>
+                    <form method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="enable">
+                        <div class="mb-3"><input type="text" name="code" class="form-control text-center" placeholder="Code à 6 chiffres" maxlength="6" required></div>
+                        <button type="submit" class="btn btn-success"><i class="bi bi-check-circle me-2"></i>Activer 2FA</button>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+    </div></div>
+</div>
+{% endblock %}

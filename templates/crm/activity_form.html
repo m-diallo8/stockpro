@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-4">
+    <div class="row">
+        <div class="col-lg-6 mx-auto">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="bi bi-calendar-plus me-2"></i>{{ title }}</h5>
+                </div>
+                <div class="card-body px-4">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Type d'activité <span class="text-danger">*</span></label>
+                            <select name="activity_type" class="form-select" required>
+                                <option value="CALL">📞 Appel</option>
+                                <option value="MEETING">🤝 Rendez-vous</option>
+                                <option value="EMAIL">📧 Email</option>
+                                <option value="TASK">✅ Tâche</option>
+                                <option value="NOTE">📝 Note</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Sujet <span class="text-danger">*</span></label>
+                            <input type="text" name="subject" class="form-control" required placeholder="Sujet de l'activité">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Client <span class="text-danger">*</span></label>
+                            <select name="customer" class="form-select" required>
+                                <option value="">Sélectionner un client</option>
+                                {% for c in customers %}
+                                <option value="{{ c.id }}">{{ c.full_name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Date prévue</label>
+                                <input type="datetime-local" name="due_date" class="form-control">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Assigné à</label>
+                                <select name="assigned_to" class="form-select">
+                                    <option value="">Non assigné</option>
+                                    {% for u in users %}
+                                    <option value="{{ u.id }}">{{ u.get_full_name|default:u.username }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Description</label>
+                            <textarea name="description" class="form-control" rows="3" placeholder="Détails de l'activité..."></textarea>
+                        </div>
+                        
+                        <div class="d-flex justify-content-end gap-2">
+                            <a href="{% url 'crm:activity_list' %}" class="btn btn-light">Annuler</a>
+                            <button type="submit" class="btn btn-info text-white">
+                                <i class="bi bi-check-circle me-2"></i>Créer l'activité
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

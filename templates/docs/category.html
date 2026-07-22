@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block title %}{{ category.name }}{% endblock %}
+{% block content %}
+<div class="container-fluid p-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'docs:home' %}">Documentation</a></li>
+            <li class="breadcrumb-item active">{{ category.name }}</li>
+        </ol>
+    </nav>
+    
+    <div class="text-center mb-4">
+        <i class="bi {{ category.icon }} display-1 text-primary"></i>
+        <h1>{{ category.name }}</h1>
+        <p class="text-muted">{{ category.description }}</p>
+    </div>
+    
+    <div class="row">
+        {% for article in articles %}
+        <div class="col-md-6 mb-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <h5>
+                        <i class="bi {{ article.icon }} me-2 text-primary"></i>
+                        <a href="{% url 'docs:article' article.slug %}" class="text-decoration-none">{{ article.title }}</a>
+                    </h5>
+                    <p class="text-muted small">{{ article.excerpt|default:article.content|striptags|truncatechars:120 }}</p>
+                    <small class="text-muted">
+                        <i class="bi bi-eye me-1"></i>{{ article.views }} vues |
+                        <i class="bi bi-hand-thumbs-up me-1"></i>{{ article.helpful_count }}
+                    </small>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5">
+            <i class="bi bi-journal-x text-muted" style="font-size:3rem;"></i>
+            <h4 class="mt-3">Aucun article dans cette catégorie</h4>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

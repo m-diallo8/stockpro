@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}Nouvelle Écriture{% endblock %}
+{% block content %}
+<div class="container-fluid p-4">
+    <div class="row"><div class="col-lg-6 mx-auto">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-primary text-white pt-3 px-4"><h5 class="mb-0"><i class="bi bi-journal-plus me-2"></i>Nouvelle écriture</h5></div>
+            <div class="card-body px-4">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3"><label class="form-label">Journal</label><select name="journal" class="form-select">{% for j in journals %}<option value="{{ j.id }}">{{ j.name }}</option>{% endfor %}</select></div>
+                    <div class="mb-3"><label class="form-label">Date</label><input type="date" name="entry_date" class="form-control" required></div>
+                    <div class="mb-3"><label class="form-label">Référence</label><input type="text" name="reference" class="form-control"></div>
+                    <div class="mb-3"><label class="form-label">Libellé</label><textarea name="description" class="form-control" rows="2" required></textarea></div>
+                    <div class="d-flex justify-content-end gap-2">
+                        <a href="{% url 'accounting:journal_list' %}" class="btn btn-light">Annuler</a>
+                        <button type="submit" class="btn btn-primary">Créer</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div></div>
+</div>
+{% endblock %}

@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+{% load currency_tags %}
+
+{% block title %}Point de Vente{% endblock %}
+
+{% block extra_css %}
+<style>
+    .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; max-height: 400px; overflow-y: auto; }
+    .product-card { cursor: pointer; transition: all 0.2s; }
+    .product-card:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+    .cart-item { padding: 8px 0; border-bottom: 1px solid #eee; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-4">
+    <h2 class="mb-3"><i class="bi bi-cart me-2"></i>Point de Vente</h2>
+    
+    <div class="row">
+        <!-- Produits -->
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm mb-3">
+                <div class="card-header"><input type="text" class="form-control" placeholder="Rechercher un produit..." id="productSearch"></div>
+                <div class="card-body">
+                    <div class="product-grid" id="productGrid">
+                        {% for product in products %}
+                        <div class="card product-card" data-id="{{ product.id }}" data-name="{{ product.name }}" data-price="{{ product.selling_price }}" onclick="addToCart({{ product.id }}, '{{ product.name|escapejs }}', {{ product.selling_price }})">
+                            <div class="card-body text-center p-2">
+                                <small class="fw-medium d-block">{{ product.name|truncatechars:20 }}</small>
+                                <small class="text-success">{{ product.selling_price|fcfa }}</small>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Panier -->
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-success text-white"><h6 class="mb-0"><i class="bi bi-basket me-2"></i>Panier</h6></div>
+                <div class="card-body" id="cartItems" style="max-height:300px;overflow-y:auto;">
+                    <p class="text-muted text-center">Aucun produit ajouté</p>
+                </div>
+                <div class="card-footer bg-light">
+                    <div class="d-flex justify-content-between mb-2">
+                        <strong>Total :</strong>
+                        <strong id="cartTotal">0 FCFA</strong>
+                    </div>
+                    <button class="btn btn-success w-100" onclick="checkout()">
+                        <i class="bi bi-credit-card me-2"></i>Encaisser
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    let cart = [];
+    
+    function addToCart(id, name, price) {
+        const existing = cart.find(item => item.id === id);
+        if (existing) {
+            existing.qty++;
+        } else {
+            cart.push({id, name, price, qty: 1});
+        }
+        renderCart();
+    }
+    
+    function removeFromCart(id) {
+        cart = cart.filter(item => item.id !== id);
+        renderCart();
+    }
+    
+    function renderCart() {
+        const container = document.getElementById('cartItems');
+        const totalEl = document.getElementById('cartTotal');
+        
+        if (cart.length === 0) {
+            container.innerHTML = '<p class="text-muted text-center">Aucun produit ajouté</p>';
+            totalEl.textContent = '0 FCFA';
+            return;
+        }
+        
+        let html = '';
+        let total = 0;
+        
+        cart.forEach(item => {
+            const subtotal = item.qty * item.price;
+            total += subtotal;
+            html += `
+                <div class="cart-item d-flex justify-content-between align-items-center">
+                    <div>
+                        <small class="fw-medium">${item.name}</small><br>
+                        <small>${item.qty} x ${item.price.toLocaleString()} = ${subtotal.toLocaleString()} FCFA</small>
+                    </div>
+                    <button class="btn btn-sm btn-outline-danger" onclick="removeFromCart(${item.id})"><i class="bi bi-trash"></i></button>
+                </div>
+            `;
+        });
+        
+        container.innerHTML = html;
+        totalEl.textContent = total.toLocaleString() + ' FCFA';
+    }
+    
+    function checkout() {
+        if (cart.length === 0) {
+            alert('Le panier est vide !');
+            return;
+        }
+        alert('Fonctionnalité d\'encaissement à implémenter avec l\'API.');
+    }
+    
+    // Recherche produit
+    document.getElementById('productSearch').addEventListener('input', function(e) {
+        const search = e.target.value.toLowerCase();
+        document.querySelectorAll('.product-card').forEach(card => {
+            const name = card.dataset.name.toLowerCase();
+            card.style.display = name.includes(search) ? '' : 'none';
+        });
+    });
+</script>
+{% endblock %}

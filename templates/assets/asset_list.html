@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% load currency_tags %}
+{% block title %}Immobilisations{% endblock %}
+{% block content %}
+<div class="container-fluid p-4">
+    <div class="d-flex justify-content-between mb-3">
+        <h2><i class="bi bi-building me-2"></i>Immobilisations</h2>
+        <a href="{% url 'assets:create' %}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Nouvelle</a>
+    </div>
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-0">
+            <table class="table table-hover mb-0">
+                <thead class="table-light"><tr><th>Code</th><th>Nom</th><th>Catégorie</th><th>Date achat</th><th>Prix achat</th><th>VNC</th><th>Statut</th></tr></thead>
+                <tbody>
+                    {% for a in assets %}
+                    <tr>
+                        <td><code>{{ a.code }}</code></td>
+                        <td>{{ a.name }}</td>
+                        <td>{{ a.category }}</td>
+                        <td>{{ a.purchase_date|date:"d/m/Y" }}</td>
+                        <td>{{ a.purchase_price|fcfa }}</td>
+                        <td>{{ a.net_book_value|fcfa }}</td>
+                        <td><span class="badge bg-{% if a.status == 'ACTIVE' %}success{% else %}secondary{% endif %}">{{ a.get_status_display }}</span></td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="7" class="text-center py-4">Aucune immobilisation</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

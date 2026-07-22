@@ -1,0 +1,37 @@
+﻿{% extends 'base.html' %}{% load static %}{% load currency_tags %}
+{% block title %}Tableau de bord - Commercial{% endblock %}
+{% block extra_css %}
+<style>
+    .welcome-banner { background: linear-gradient(135deg, #0891b2, #06b6d4); border-radius: 20px; color: #fff; padding: 25px; margin-bottom: 24px; }
+    .stat-card { border-radius: 16px; transition: all 0.3s; border: none; }
+    .stat-card:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0,0,0,0.1) !important; }
+    .stat-icon { width: 45px; height: 45px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; }
+    .pipeline-bar { height: 8px; border-radius: 4px; }
+</style>
+{% endblock %}
+{% block content %}
+<div class="container-fluid p-4">
+    <div class="welcome-banner">
+        <h4>👋 Bonjour, {{ user.get_full_name|default:user.username }} !</h4>
+        <p class="mb-0 opacity-75">{{ current_time|date:"l d F Y" }} • Commercial</p>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-3"><div class="card stat-card shadow-sm p-3 text-center"><div class="stat-icon bg-primary bg-opacity-10 text-primary mx-auto mb-2"><i class="bi bi-cart-check"></i></div><h5>{{ my_sales_today|fcfa }}</h5><small>Mes ventes jour ({{ my_sales_today_count }})</small></div></div>
+        <div class="col-md-3"><div class="card stat-card shadow-sm p-3 text-center"><div class="stat-icon bg-success bg-opacity-10 text-success mx-auto mb-2"><i class="bi bi-graph-up"></i></div><h5>{{ my_sales_month|fcfa }}</h5><small>Mes ventes mois ({{ my_sales_month_count }})</small></div></div>
+        <div class="col-md-3"><div class="card stat-card shadow-sm p-3 text-center"><div class="stat-icon bg-info bg-opacity-10 text-info mx-auto mb-2"><i class="bi bi-person-plus"></i></div><h5>{{ new_customers }}</h5><small>Nouveaux clients</small></div></div>
+        <div class="col-md-3"><div class="card stat-card shadow-sm p-3 text-center"><div class="stat-icon bg-warning bg-opacity-10 text-warning mx-auto mb-2"><i class="bi bi-star"></i></div><h5>{{ pipeline_value|fcfa }}</h5><small>Pipeline</small></div></div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <div class="card stat-card shadow-sm"><div class="card-header bg-transparent"><h6>💼 Mes opportunités en cours</h6></div>
+            <div class="card-body p-0">{% for o in my_opportunities %}<div class="p-2 border-bottom d-flex justify-content-between"><div><strong>{{ o.title }}</strong><br><small>{{ o.customer.full_name }}</small></div><div class="text-end"><span class="badge bg-info">{{ o.get_stage_display }}</span><br><strong>{{ o.amount|fcfa }}</strong></div></div>{% empty %}<p class="text-muted p-3">Aucune opportunité</p>{% endfor %}</div></div>
+        </div>
+        <div class="col-md-6 mb-3">
+            <div class="card stat-card shadow-sm"><div class="card-header bg-transparent"><h6>📅 Activités planifiées</h6></div>
+            <div class="card-body p-0">{% for a in my_activities %}<div class="p-2 border-bottom"><strong>{{ a.subject }}</strong> <span class="badge bg-secondary">{{ a.get_activity_type_display }}</span><br><small>{{ a.due_date|date:"d/m/Y H:i" }} • {{ a.customer.full_name }}</small></div>{% empty %}<p class="text-muted p-3">Aucune activité</p>{% endfor %}</div></div>
+        </div>
+    </div>
+</div>
+{% endblock %}

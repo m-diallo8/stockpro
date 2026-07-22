@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% load currency_tags %}
+
+{% block title %}Caisse{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-4">
+    <h2 class="mb-4"><i class="bi bi-cash me-2"></i>Caisse</h2>
+    
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm mb-3">
+                <div class="card-body text-center">
+                    <h1 class="text-success">{{ cash_register.balance|fcfa }}</h1>
+                    <p class="text-muted">Solde actuel</p>
+                </div>
+            </div>
+            <div class="card border-0 shadow-sm">
+                <div class="card-header"><h6>Nouveau mouvement</h6></div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <select name="movement_type" class="form-select">
+                                <option value="IN">Entrée (Encaissement)</option>
+                                <option value="OUT">Sortie (Décaissement)</option>
+                            </select>
+                        </div>
+                        <div class="mb-3"><input type="number" name="amount" class="form-control" placeholder="Montant" step="0.01" required></div>
+                        <div class="mb-3"><input type="text" name="description" class="form-control" placeholder="Description" required></div>
+                        <button type="submit" class="btn btn-primary w-100">Enregistrer</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header"><h6>Historique</h6></div>
+                <div class="card-body p-0">
+                    <table class="table table-sm mb-0">
+                        <thead><tr><th>Date</th><th>Type</th><th>Montant</th><th>Description</th></tr></thead>
+                        <tbody>
+                            {% for m in movements %}
+                            <tr>
+                                <td>{{ m.movement_date|date:"d/m/Y H:i" }}</td>
+                                <td>{% if m.movement_type == 'IN' %}<span class="badge bg-success">Entrée</span>{% else %}<span class="badge bg-danger">Sortie</span>{% endif %}</td>
+                                <td class="{% if m.movement_type == 'IN' %}text-success{% else %}text-danger{% endif %} fw-bold">{{ m.amount|fcfa }}</td>
+                                <td>{{ m.description }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="4" class="text-center py-3">Aucun mouvement</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

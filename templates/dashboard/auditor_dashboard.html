@@ -1,0 +1,37 @@
+﻿{% extends 'base.html' %}{% load static %}{% load currency_tags %}
+{% block title %}Tableau de bord - Auditeur{% endblock %}
+{% block extra_css %}
+<style>
+    .welcome-banner { background: linear-gradient(135deg, #4b5563, #6b7280); border-radius: 20px; color: #fff; padding: 25px; margin-bottom: 24px; }
+    .stat-card { border-radius: 16px; transition: all 0.3s; border: none; }
+</style>
+{% endblock %}
+{% block content %}
+<div class="container-fluid p-4">
+    <div class="welcome-banner">
+        <h4>👋 Bonjour, {{ user.get_full_name|default:user.username }} !</h4>
+        <p class="mb-0 opacity-75">{{ current_time|date:"l d F Y" }} • Auditeur (Lecture seule)</p>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-3"><div class="card stat-card shadow-sm p-3 text-center"><h5>{{ sales_month|fcfa }}</h5><small>Ventes mois</small></div></div>
+        <div class="col-md-3"><div class="card stat-card shadow-sm p-3 text-center"><h5>{{ purchases_month|fcfa }}</h5><small>Achats mois</small></div></div>
+        <div class="col-md-3"><div class="card stat-card shadow-sm p-3 text-center"><h5>{{ stock_value|fcfa }}</h5><small>Valeur stock</small></div></div>
+        <div class="col-md-3"><div class="card stat-card shadow-sm p-3 text-center"><h5>{{ sales_month_count }}</h5><small>Transactions</small></div></div>
+    </div>
+
+    <div class="card stat-card shadow-sm">
+        <div class="card-header bg-transparent"><h6>📋 Journal d'audit récent</h6></div>
+        <div class="card-body p-0">
+            <table class="table table-sm mb-0">
+                <thead><tr><th>Utilisateur</th><th>Action</th><th>Modèle</th><th>Date</th></tr></thead>
+                <tbody>
+                    {% for log in recent_logs %}
+                    <tr><td>{{ log.user.username }}</td><td><span class="badge bg-info">{{ log.get_action_display }}</span></td><td>{{ log.model_name|default:"-" }}</td><td>{{ log.created_at|date:"d/m/Y H:i" }}</td></tr>
+                    {% empty %}<tr><td colspan="4" class="text-center">Aucun log</td></tr>{% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

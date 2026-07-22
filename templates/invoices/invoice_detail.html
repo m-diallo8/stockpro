@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% load currency_tags %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">Facture {{ invoice.invoice_number }}</h2>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'dashboard:index' %}">Accueil</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'invoices:invoice_list' %}">Factures</a></li>
+                    <li class="breadcrumb-item active">{{ invoice.invoice_number }}</li>
+                </ol>
+            </nav>
+        </div>
+        <div class="btn-group">
+            <a href="{% url 'invoices:invoice_add_item' invoice.pk %}" class="btn btn-success"><i class="bi bi-plus-lg me-1"></i>Ajouter article</a>
+            {% if invoice.status == 'DRAFT' %}
+            <a href="{% url 'invoices:invoice_issue' invoice.pk %}" class="btn btn-info"><i class="bi bi-check-circle me-1"></i>Émettre</a>
+            {% endif %}
+            <a href="{% url 'invoices:invoice_pdf' invoice.pk %}" class="btn btn-danger"><i class="bi bi-file-pdf me-1"></i>PDF</a>
+        </div>
+    </div>
+    
+    <div class="row mb-4">
+        <div class="col-md-4"><div class="card border-0 shadow-sm p-3"><small>Client</small><strong>{{ invoice.customer.full_name }}</strong></div></div>
+        <div class="col-md-2"><div class="card border-0 shadow-sm p-3"><small>Date</small><strong>{{ invoice.invoice_date|date:"d/m/Y" }}</strong></div></div>
+        <div class="col-md-2"><div class="card border-0 shadow-sm p-3"><small>Échéance</small><strong>{{ invoice.due_date|date:"d/m/Y" }}</strong></div></div>
+        <div class="col-md-2"><div class="card border-0 shadow-sm p-3"><small>Sous-total</small><strong>{{ invoice.subtotal|fcfa }}</strong></div></div>
+        <div class="col-md-2"><div class="card border-0 shadow-sm p-3"><small>Total TTC</small><h5 class="text-primary">{{ invoice.total_amount|fcfa }}</h5></div></div>
+    </div>
+    
+    <div class="card border-0 shadow-sm">
+        <div class="card-header"><h6 class="mb-0">Articles</h6></div>
+        <div class="card-body p-0">
+            <table class="table mb-0">
+                <thead class="table-light"><tr><th>Description</th><th>Qté</th><th>Prix unit.</th><th>Remise</th><th>Total</th></tr></thead>
+                <tbody>
+                    {% for item in items %}
+                    <tr><td>{{ item.description }}</td><td>{{ item.quantity }}</td><td>{{ item.unit_price|fcfa }}</td><td>{{ item.discount|fcfa }}</td><td class="fw-bold">{{ item.total_price|fcfa }}</td></tr>
+                    {% empty %}
+                    <tr><td colspan="5" class="text-center py-3">Aucun article</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

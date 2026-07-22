@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% load currency_tags %}
+
+{% block title %}Ventes{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">Ventes</h2>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'dashboard:index' %}">Accueil</a></li>
+                    <li class="breadcrumb-item active">Ventes</li>
+                </ol>
+            </nav>
+        </div>
+        <div class="btn-group">
+            <a href="{% url 'sales:pos' %}" class="btn btn-success">
+                <i class="bi bi-cart me-1"></i>Point de vente
+            </a>
+            <a href="{% url 'sales:sale_create' %}" class="btn btn-primary">
+                <i class="bi bi-plus-lg me-1"></i>Nouvelle vente
+            </a>
+            <a href="{% url 'sales:customer_list' %}" class="btn btn-outline-info">
+                <i class="bi bi-people me-1"></i>Clients
+            </a>
+        </div>
+    </div>
+    
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>N° Vente</th>
+                            <th>Date</th>
+                            <th>Client</th>
+                            <th>Total</th>
+                            <th>Payé</th>
+                            <th>Reste</th>
+                            <th>Statut</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for sale in sales %}
+                        <tr>
+                            <td><strong>{{ sale.sale_number }}</strong></td>
+                            <td>{{ sale.sale_date|date:"d/m/Y H:i" }}</td>
+                            <td>{{ sale.customer.full_name|default:"Client divers" }}</td>
+                            <td>{{ sale.total_amount|fcfa }}</td>
+                            <td class="text-success">{{ sale.paid_amount|fcfa }}</td>
+                            <td class="text-danger">{{ sale.remaining_amount|fcfa }}</td>
+                            <td>
+                                {% if sale.status == 'PAID' %}<span class="badge bg-success">Payée</span>
+                                {% elif sale.status == 'CONFIRMED' %}<span class="badge bg-info">Confirmée</span>
+                                {% elif sale.status == 'DRAFT' %}<span class="badge bg-secondary">Brouillon</span>
+                                {% else %}<span class="badge bg-warning">{{ sale.get_status_display }}</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end">
+                                <a href="{% url 'sales:sale_detail' sale.pk %}" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="8" class="text-center py-4">
+                                <i class="bi bi-inbox text-muted" style="font-size: 2rem;"></i>
+                                <p class="text-muted mt-2 mb-0">Aucune vente</p>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,159 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Paramètres Entreprise{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">Paramètres de l'Entreprise</h2>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'dashboard:index' %}">Accueil</a></li>
+                    <li class="breadcrumb-item active">Entreprise</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                
+                <!-- Informations générales -->
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0"><i class="bi bi-building me-2"></i>Informations générales</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-3">
+                            <div class="col-md-8">
+                                <label class="form-label">Nom de l'entreprise</label>
+                                <input type="text" name="name" class="form-control" value="{{ company.name }}">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Forme juridique</label>
+                                <input type="text" name="legal_form" class="form-control" value="{{ company.legal_form|default:'' }}" placeholder="SARL, SA, etc.">
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">N° RCCM</label>
+                                <input type="text" name="registration_number" class="form-control" value="{{ company.registration_number|default:'' }}">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">N° Fiscal</label>
+                                <input type="text" name="tax_id" class="form-control" value="{{ company.tax_id|default:'' }}">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Contact -->
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0"><i class="bi bi-envelope me-2"></i>Contact</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Email</label>
+                                <input type="email" name="email" class="form-control" value="{{ company.email|default:'' }}">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Téléphone</label>
+                                <input type="text" name="phone" class="form-control" value="{{ company.phone|default:'' }}">
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Site web</label>
+                            <input type="url" name="website" class="form-control" value="{{ company.website|default:'' }}">
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Adresse -->
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0"><i class="bi bi-geo-alt me-2"></i>Adresse</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label class="form-label">Adresse</label>
+                            <textarea name="address" class="form-control" rows="2">{{ company.address|default:'' }}</textarea>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-4">
+                                <label class="form-label">Ville</label>
+                                <input type="text" name="city" class="form-control" value="{{ company.city|default:'' }}">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Pays</label>
+                                <input type="text" name="country" class="form-control" value="{{ company.country|default:'Mali' }}">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Code postal</label>
+                                <input type="text" name="postal_code" class="form-control" value="{{ company.postal_code|default:'' }}">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Logo -->
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header bg-warning text-dark">
+                        <h5 class="mb-0"><i class="bi bi-image me-2"></i>Logo</h5>
+                    </div>
+                    <div class="card-body">
+                        {% if company.logo %}
+                        <div class="mb-3">
+                            <img src="{{ company.logo.url }}" alt="Logo" class="rounded" style="max-height:100px;">
+                        </div>
+                        {% endif %}
+                        <input type="file" name="logo" class="form-control" accept="image/*">
+                    </div>
+                </div>
+                
+                <!-- Facturation -->
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header bg-secondary text-white">
+                        <h5 class="mb-0"><i class="bi bi-receipt me-2"></i>Paramètres de facturation</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-3">
+                            <div class="col-md-4">
+                                <label class="form-label">Devise</label>
+                                <input type="text" name="currency" class="form-control" value="{{ company.currency|default:'FCFA' }}">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Symbole devise</label>
+                                <input type="text" name="currency_symbol" class="form-control" value="{{ company.currency_symbol|default:'FCFA' }}">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Préfixe facture</label>
+                                <input type="text" name="invoice_prefix" class="form-control" value="{{ company.invoice_prefix|default:'FAC-' }}">
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Texte pied de facture</label>
+                            <textarea name="invoice_footer_text" class="form-control" rows="2">{{ company.invoice_footer_text|default:'' }}</textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Mentions légales</label>
+                            <textarea name="invoice_legal_mentions" class="form-control" rows="2">{{ company.invoice_legal_mentions|default:'' }}</textarea>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="text-end">
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        <i class="bi bi-check-circle me-2"></i>Enregistrer les modifications
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

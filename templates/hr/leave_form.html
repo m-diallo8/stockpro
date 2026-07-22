@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-4">
+    <div class="row">
+        <div class="col-lg-6 mx-auto">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0"><i class="bi bi-calendar-plus me-2"></i>{{ title }}</h5>
+                </div>
+                <div class="card-body px-4">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Employé <span class="text-danger">*</span></label>
+                            <select name="employee" class="form-select" required>
+                                <option value="">Sélectionner un employé</option>
+                                {% for emp in employees %}
+                                <option value="{{ emp.id }}">{{ emp.user.get_full_name }} ({{ emp.employee_id }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Type de congé <span class="text-danger">*</span></label>
+                            <select name="leave_type" class="form-select" required>
+                                <option value="ANNUAL">Congé annuel</option>
+                                <option value="SICK">Maladie</option>
+                                <option value="MATERNITY">Maternité</option>
+                                <option value="PATERNITY">Paternité</option>
+                                <option value="UNPAID">Sans solde</option>
+                                <option value="OTHER">Autre</option>
+                            </select>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Date de début <span class="text-danger">*</span></label>
+                                <input type="date" name="start_date" class="form-control" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Date de fin <span class="text-danger">*</span></label>
+                                <input type="date" name="end_date" class="form-control" required>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Motif</label>
+                            <textarea name="reason" class="form-control" rows="3" placeholder="Raison de la demande..."></textarea>
+                        </div>
+                        
+                        <div class="d-flex justify-content-end gap-2">
+                            <a href="{% url 'hr:leave_list' %}" class="btn btn-light">Annuler</a>
+                            <button type="submit" class="btn btn-warning">
+                                <i class="bi bi-check-circle me-2"></i>Soumettre la demande
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

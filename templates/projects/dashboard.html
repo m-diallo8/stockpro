@@ -1,0 +1,138 @@
+{% extends 'base.html' %}{% load static %}{% load currency_tags %}
+{% block title %}Projets{% endblock %}
+{% block extra_css %}
+<style>
+    .project-header { background: linear-gradient(135deg, #dc2626, #ef4444); border-radius: 20px; color: #fff; padding: 30px; margin-bottom: 24px; }
+    .stat-card { border-radius: 16px; transition: all 0.3s; border: none; }
+    .stat-card:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0,0,0,0.1); }
+    .project-card { border-radius: 16px; transition: all 0.3s; border: 1px solid #e2e8f0; cursor: pointer; }
+    .project-card:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0,0,0,0.1); }
+    .task-status { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+    .kanban-col { background: #f8fafc; border-radius: 16px; padding: 15px; min-height: 300px; }
+    .kanban-card { background: #fff; border-radius: 12px; padding: 12px; margin-bottom: 10px; border: 1px solid #e2e8f0; cursor: pointer; transition: all 0.2s; }
+    .kanban-card:hover { box-shadow: 0 4px 15px rgba(0,0,0,0.08); }
+</style>
+{% endblock %}
+{% block content %}
+<div class="container-fluid p-4">
+    <!-- Header -->
+    <div class="project-header">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h3><i class="bi bi-kanban me-2"></i>Gestion de Projets</h3>
+                <p class="mb-0 opacity-75">Gérez vos projets, tâches et jalons en toute simplicité</p>
+            </div>
+            <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                <a href="{% url 'projects:project_create' %}" class="btn btn-light"><i class="bi bi-plus-lg me-1"></i>Nouveau Projet</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- KPIs -->
+    <div class="row g-3 mb-4">
+        <div class="col-xl-3 col-md-6">
+            <div class="card stat-card shadow-sm p-3 text-center">
+                <h2 class="text-primary">{{ active_projects }}</h2><small>Projets actifs</small>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="card stat-card shadow-sm p-3 text-center">
+                <h2 class="text-success">{{ completed_projects }}</h2><small>Projets terminés</small>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="card stat-card shadow-sm p-3 text-center">
+                <h2 class="text-warning">{{ total_tasks }}</h2><small>Tâches totales</small>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="card stat-card shadow-sm p-3 text-center">
+                <h2 class="text-info">{{ my_tasks|length }}</h2><small>Mes tâches</small>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Projets -->
+        <div class="col-lg-5 mb-4">
+            <div class="card stat-card shadow-sm">
+                <div class="card-header bg-transparent d-flex justify-content-between">
+                    <h6><i class="bi bi-folder2 me-2"></i>Projets</h6>
+                    <a href="{% url 'projects:project_list' %}" class="btn btn-sm btn-outline-primary">Tout voir</a>
+                </div>
+                <div class="card-body">
+                    {% for project in projects %}
+                    <a href="{% url 'projects:project_detail' project.pk %}" class="text-decoration-none">
+                        <div class="project-card p-3 mb-3">
+                            <div class="d-flex justify-content-between mb-2">
+                                <strong>{{ project.name }}</strong>
+                                <span class="badge bg-{% if project.status == 'COMPLETED' %}success{% elif project.status == 'IN_PROGRESS' %}primary{% else %}info{% endif %}">{{ project.get_status_display }}</span>
+                            </div>
+                            <div class="progress" style="height:6px;">
+                                <div class="progress-bar bg-{% if project.progress >= 80 %}success{% elif project.progress >= 50 %}primary{% else %}warning{% endif %}" style="width:{{ project.progress }}%"></div>
+                            </div>
+                            <small class="text-muted">{{ project.progress }}% • {{ project.tasks.count }} tâches • {{ project.manager.get_full_name|default:"-" }}</small>
+                        </div>
+                    </a>
+                    {% empty %}
+                    <p class="text-muted text-center py-3">Aucun projet</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Kanban Mes Tâches -->
+        <div class="col-lg-7 mb-4">
+            <div class="card stat-card shadow-sm">
+                <div class="card-header bg-transparent"><h6><i class="bi bi-list-check me-2"></i>Mes Tâches (Kanban)</h6></div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="kanban-col">
+                                <h6 class="text-secondary mb-3">📋 À faire</h6>
+                                {% for task in my_tasks %}
+                                {% if task.status == 'TODO' %}
+                                <div class="kanban-card">
+                                    <strong>{{ task.name|truncatechars:25 }}</strong>
+                                    <br><small>{{ task.project.name|truncatechars:20 }}</small>
+                                    <br><span class="badge bg-{% if task.priority == 'URGENT' %}danger{% elif task.priority == 'HIGH' %}warning{% else %}info{% endif %}">{{ task.get_priority_display }}</span>
+                                </div>
+                                {% endif %}
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="kanban-col">
+                                <h6 class="text-primary mb-3">🔄 En cours</h6>
+                                {% for task in my_tasks %}
+                                {% if task.status == 'IN_PROGRESS' %}
+                                <div class="kanban-card">
+                                    <strong>{{ task.name|truncatechars:25 }}</strong>
+                                    <br><small>{{ task.project.name|truncatechars:20 }}</small>
+                                    <br><span class="badge bg-primary">En cours</span>
+                                </div>
+                                {% endif %}
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="kanban-col">
+                                <h6 class="text-success mb-3">✅ Terminé</h6>
+                                {% for task in my_tasks %}
+                                {% if task.status == 'DONE' %}
+                                <div class="kanban-card">
+                                    <strong>{{ task.name|truncatechars:25 }}</strong>
+                                    <br><small>{{ task.project.name|truncatechars:20 }}</small>
+                                    <br><span class="badge bg-success">Terminé</span>
+                                </div>
+                                {% endif %}
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-4">
+    <div class="row">
+        <div class="col-lg-7 mx-auto">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="bi bi-star me-2"></i>{{ title }}</h5>
+                </div>
+                <div class="card-body px-4">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Employé <span class="text-danger">*</span></label>
+                                <select name="employee" class="form-select" required>
+                                    <option value="">Sélectionner</option>
+                                    {% for emp in employees %}
+                                    <option value="{{ emp.id }}">{{ emp.user.get_full_name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Date d'évaluation <span class="text-danger">*</span></label>
+                                <input type="date" name="review_date" class="form-control" required>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Note globale</label>
+                            <select name="overall_rating" class="form-select">
+                                <option value="EXCELLENT">⭐ Excellent</option>
+                                <option value="GOOD" selected>👍 Bon</option>
+                                <option value="AVERAGE">👌 Moyen</option>
+                                <option value="BELOW">⚠️ Insuffisant</option>
+                                <option value="POOR">❌ Mauvais</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Points forts</label>
+                            <textarea name="strengths" class="form-control" rows="2" placeholder="Ce que l'employé fait bien..."></textarea>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Points à améliorer</label>
+                            <textarea name="improvements" class="form-control" rows="2" placeholder="Axes d'amélioration..."></textarea>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Objectifs</label>
+                            <textarea name="goals" class="form-control" rows="2" placeholder="Objectifs pour la prochaine période..."></textarea>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Commentaires</label>
+                            <textarea name="comments" class="form-control" rows="3" placeholder="Commentaires généraux..."></textarea>
+                        </div>
+                        
+                        <div class="d-flex justify-content-end gap-2">
+                            <a href="{% url 'hr:review_list' %}" class="btn btn-light">Annuler</a>
+                            <button type="submit" class="btn btn-info text-white">
+                                <i class="bi bi-check-circle me-2"></i>Enregistrer l'évaluation
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

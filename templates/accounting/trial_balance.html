@@ -1,0 +1,32 @@
+{% extends 'base.html' %}{% load currency_tags %}
+{% block title %}Balance{% endblock %}
+{% block content %}
+<div class="container-fluid p-4">
+    <h2 class="mb-4">Balance</h2>
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-0">
+            <table class="table mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Compte</th>
+                        <th>Débit</th>
+                        <th>Crédit</th>
+                    </tr>
+                </thead>
+                <tbody>{% for b in balance_data %}<tr>
+                    <td>{{ b.account.code }} - {{ b.account.name }}</td>
+                    <td>{{ b.debit|fcfa }}</td>
+                    <td>{{ b.credit|fcfa }}</td></tr>{% endfor %}
+                </tbody>
+                <tfoot class="table-light">
+                    <tr>
+                        <th>TOTAL</th>
+                        <th>{{ total_debit|fcfa }}</th>
+                        <th>{{ total_credit|fcfa }}</th>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

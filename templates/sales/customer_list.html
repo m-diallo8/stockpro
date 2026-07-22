@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% load currency_tags %}
+
+{% block title %}Clients{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div><h2 class="mb-1">Clients</h2></div>
+        <a href="{% url 'sales:customer_create' %}" class="btn btn-primary"><i class="bi bi-plus-lg me-2"></i>Nouveau Client</a>
+    </div>
+    <div class="row">
+        {% for customer in customers %}
+        <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center">
+                    <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3" style="width:60px;height:60px;font-size:1.5rem;">
+                        {{ customer.full_name|first|upper }}
+                    </div>
+                    <h6 class="mb-1">{{ customer.full_name }}</h6>
+                    <small class="text-muted">{{ customer.phone|default:"-" }}</small>
+                    <hr>
+                    <small>Achats : <strong>{{ customer.total_purchases|fcfa }}</strong></small>
+                    <div class="mt-2">
+                        <a href="{% url 'sales:customer_edit' customer.pk %}" class="btn btn-sm btn-outline-warning"><i class="bi bi-pencil"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5">
+            <i class="bi bi-people text-muted" style="font-size:3rem;"></i>
+            <h4>Aucun client</h4>
+            <a href="{% url 'sales:customer_create' %}" class="btn btn-primary mt-2">Ajouter un client</a>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

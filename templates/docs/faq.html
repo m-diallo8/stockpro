@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}FAQ{% endblock %}
+{% block content %}
+<div class="container-fluid p-4">
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <h1 class="mb-3"><i class="bi bi-question-circle me-2 text-primary"></i>Foire Aux Questions</h1>
+            
+            <form method="get" class="mb-4">
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-search"></i></span>
+                    <input type="text" name="q" class="form-control" value="{{ query }}" placeholder="Rechercher une question...">
+                    <button class="btn btn-primary" type="submit">Rechercher</button>
+                </div>
+            </form>
+            
+            <div class="accordion" id="faqAccordion">
+                {% for faq in faqs %}
+                <div class="accordion-item border-0 shadow-sm mb-2 rounded">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq{{ faq.pk }}">
+                            <strong>{{ faq.question }}</strong>
+                        </button>
+                    </h2>
+                    <div id="faq{{ faq.pk }}" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                        <div class="accordion-body">
+                            {{ faq.answer|safe|linebreaks }}
+                            <p class="text-muted small mt-2">Cette réponse a aidé {{ faq.helpful_count }} personne(s)</p>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="text-center py-5">
+                    <i class="bi bi-question-circle text-muted" style="font-size:4rem;"></i>
+                    <h4 class="mt-3">Aucune question trouvée</h4>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

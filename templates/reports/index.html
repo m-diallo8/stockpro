@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}Rapports{% endblock %}
+{% block content %}
+<div class="container-fluid p-4">
+    <h2 class="mb-4"><i class="bi bi-file-earmark-text me-2"></i>Rapports</h2>
+    <div class="row">
+        <div class="col-md-4 mb-3">
+            <a href="{% url 'reports:sales_report' %}" class="text-decoration-none">
+                <div class="card border-0 shadow-sm p-4 text-center">
+                    <i class="bi bi-cart text-primary" style="font-size:3rem;"></i>
+                    <h5 class="mt-2">Ventes</h5>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-4 mb-3">
+            <a href="{% url 'reports:purchases_report' %}" class="text-decoration-none">
+                <div class="card border-0 shadow-sm p-4 text-center">
+                    <i class="bi bi-truck text-success" style="font-size:3rem;"></i>
+                    <h5 class="mt-2">Achats</h5>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-4 mb-3">
+            <a href="{% url 'reports:stock_report' %}" class="text-decoration-none">
+                <div class="card border-0 shadow-sm p-4 text-center">
+                    <i class="bi bi-boxes text-warning" style="font-size:3rem;"></i>
+                    <h5 class="mt-2">Stock</h5>
+                </div>
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

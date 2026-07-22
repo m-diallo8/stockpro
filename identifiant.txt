@@ -1,0 +1,16 @@
+IDENTIFIANTS DE CONNEXION :
+   admin / Admin2024!
+   gestionnaire / Gestion2024!
+   caissier / Caisse2024!
+   magasinier / Magasin2024!
+   comptable / Compta2024!
+   commercial / Commerc2024!
+   auditeur / Audit2024!
+   rh / RH2024!
+
+   # Collecter les fichiers statiques
+python manage.py collectstatic --noinput
+
+# Compresser les fichiers
+python manage.py compress
+python scripts/optimize.py

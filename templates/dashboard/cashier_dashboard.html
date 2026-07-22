@@ -1,0 +1,55 @@
+﻿{% extends 'base.html' %}{% load static %}{% load currency_tags %}
+{% block title %}Tableau de bord - Caissier{% endblock %}
+{% block extra_css %}
+<style>
+    .welcome-banner { background: linear-gradient(135deg, #059669, #10b981); border-radius: 20px; color: #fff; padding: 25px; margin-bottom: 24px; }
+    .stat-card { border-radius: 16px; transition: all 0.3s; border: none; }
+    .stat-card:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0,0,0,0.1) !important; }
+    .stat-icon { width: 45px; height: 45px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; }
+    .big-pos-btn { background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #fff; border-radius: 16px; padding: 30px; text-align: center; text-decoration: none; display: block; transition: all 0.3s; }
+    .big-pos-btn:hover { transform: scale(1.02); box-shadow: 0 15px 40px rgba(37,99,235,0.3); color: #fff; }
+    .big-pos-btn i { font-size: 4rem; display: block; margin-bottom: 10px; }
+</style>
+{% endblock %}
+{% block content %}
+<div class="container-fluid p-4">
+    <div class="welcome-banner">
+        <h4>👋 Bonjour, {{ user.get_full_name|default:user.username }} !</h4>
+        <p class="mb-0 opacity-75">{{ current_time|date:"l d F Y" }} • Caissier</p>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-lg-8">
+            <div class="row g-3">
+                <div class="col-md-4"><div class="card stat-card shadow-sm p-3 text-center"><div class="stat-icon bg-primary bg-opacity-10 text-primary mx-auto mb-2"><i class="bi bi-cart-check"></i></div><h5>{{ my_sales_today|fcfa }}</h5><small>Mes ventes du jour ({{ my_sales_today_count }})</small></div></div>
+                <div class="col-md-4"><div class="card stat-card shadow-sm p-3 text-center"><div class="stat-icon bg-success bg-opacity-10 text-success mx-auto mb-2"><i class="bi bi-graph-up"></i></div><h5>{{ my_sales_month|fcfa }}</h5><small>Mes ventes du mois ({{ my_sales_month_count }})</small></div></div>
+                <div class="col-md-4"><div class="card stat-card shadow-sm p-3 text-center"><div class="stat-icon bg-info bg-opacity-10 text-info mx-auto mb-2"><i class="bi bi-shop"></i></div><h5>{{ all_sales_today|fcfa }}</h5><small>Toutes ventes jour ({{ all_sales_today_count }})</small></div></div>
+            </div>
+            
+            <div class="card stat-card shadow-sm mt-3">
+                <div class="card-header bg-transparent"><h6>🛒 Mes dernières ventes</h6></div>
+                <div class="card-body p-0">
+                    {% for s in last_sales %}
+                    <div class="p-2 border-bottom d-flex justify-content-between"><div><strong>{{ s.sale_number }}</strong><br><small>{{ s.customer.full_name|default:"Client divers" }}</small></div><span class="text-success fw-bold">{{ s.total_amount|fcfa }}</span></div>
+                    {% empty %}<p class="text-muted p-3">Aucune vente aujourd'hui</p>{% endfor %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <a href="{% url 'sales:pos' %}" class="big-pos-btn h-100 d-flex flex-column justify-content-center">
+                <i class="bi bi-cart-fill"></i>
+                <h3>NOUVELLE VENTE</h3>
+                <p>Ouvrir le Point de Vente</p>
+            </a>
+        </div>
+    </div>
+
+    {% if popular_products %}
+    <div class="card stat-card shadow-sm">
+        <div class="card-header bg-transparent"><h6>⭐ Produits populaires aujourd'hui</h6></div>
+        <div class="card-body"><div class="row">{% for p in popular_products %}<div class="col-md-3 col-sm-6 mb-2"><div class="p-2 border rounded text-center"><strong>{{ p.product__name|truncatechars:20 }}</strong><br><small class="text-success">{{ p.total }} vendu(s)</small></div></div>{% endfor %}</div></div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

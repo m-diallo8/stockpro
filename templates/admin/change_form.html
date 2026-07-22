@@ -1,0 +1,42 @@
+{% extends "admin/change_form.html" %}
+{% load i18n static %}
+
+{% block extrastyle %}
+{{ block.super }}
+<style>
+    fieldset {
+        background: #fff;
+        border-radius: 12px;
+        border: 1px solid #e2e8f0;
+        padding: 20px;
+        margin-bottom: 20px;
+    }
+    
+    fieldset h2 {
+        font-size: 0.9rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: #2563eb;
+        padding-bottom: 12px;
+        margin-bottom: 16px;
+        border-bottom: 2px solid #e2e8f0;
+    }
+    
+    .form-row {
+        padding: 10px 0;
+    }
+    
+    .inline-group {
+        background: #fff;
+        border-radius: 12px;
+        border: 1px solid #e2e8f0;
+        overflow: hidden;
+    }
+    
+    .inline-group h2 {
+        background: #f8fafc;
+        padding: 14px 20px;
+    }
+</style>
+{% endblock %}

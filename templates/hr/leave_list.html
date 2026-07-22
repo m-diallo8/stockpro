@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+
+{% block title %}Congés{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1"><i class="bi bi-calendar-check me-2"></i>Demandes de Congés</h2>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'dashboard:index' %}">Accueil</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'hr:dashboard' %}">RH</a></li>
+                    <li class="breadcrumb-item active">Congés</li>
+                </ol>
+            </nav>
+        </div>
+        <a href="{% url 'hr:leave_create' %}" class="btn btn-warning">
+            <i class="bi bi-plus-lg me-2"></i>Nouvelle Demande
+        </a>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Employé</th>
+                            <th>Type</th>
+                            <th>Du</th>
+                            <th>Au</th>
+                            <th>Jours</th>
+                            <th>Motif</th>
+                            <th>Statut</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for leave in leaves %}
+                        <tr>
+                            <td>{{ leave.employee.user.get_full_name }}</td>
+                            <td><span class="badge bg-info">{{ leave.get_leave_type_display }}</span></td>
+                            <td>{{ leave.start_date|date:"d/m/Y" }}</td>
+                            <td>{{ leave.end_date|date:"d/m/Y" }}</td>
+                            <td>{{ leave.total_days }}</td>
+                            <td>{{ leave.reason|truncatechars:30|default:"-" }}</td>
+                            <td>
+                                {% if leave.status == 'APPROVED' %}<span class="badge bg-success">Approuvé</span>
+                                {% elif leave.status == 'PENDING' %}<span class="badge bg-warning text-dark">En attente</span>
+                                {% elif leave.status == 'REJECTED' %}<span class="badge bg-danger">Refusé</span>
+                                {% else %}<span class="badge bg-secondary">{{ leave.get_status_display }}</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if leave.status == 'PENDING' %}
+                                <div class="btn-group btn-group-sm">
+                                    <a href="{% url 'hr:leave_approve' leave.pk %}" class="btn btn-outline-success" title="Approuver">
+                                        <i class="bi bi-check-lg"></i>
+                                    </a>
+                                    <a href="{% url 'hr:leave_reject' leave.pk %}" class="btn btn-outline-danger" title="Refuser">
+                                        <i class="bi bi-x-lg"></i>
+                                    </a>
+                                </div>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="8" class="text-center py-4">
+                                <i class="bi bi-calendar-x text-muted" style="font-size:2rem;"></i>
+                                <p class="text-muted mt-2">Aucune demande de congé</p>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

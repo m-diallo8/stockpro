@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% load currency_tags %}
+{% block title %}Confirmer Vente{% endblock %}
+{% block content %}
+<div class="container-fluid p-4">
+    <div class="row"><div class="col-lg-6 mx-auto">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body text-center py-5">
+                <i class="bi bi-check-circle text-info" style="font-size:4rem;"></i>
+                <h3 class="mt-3">Confirmer la vente ?</h3>
+                <p><strong>{{ sale.sale_number }}</strong> - Total : {{ sale.total_amount|fcfa }}</p>
+                <p class="text-warning"><i class="bi bi-exclamation-triangle me-1"></i>Le stock sera mis à jour.</p>
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="d-flex justify-content-center gap-2">
+                        <a href="{% url 'sales:sale_detail' sale.pk %}" class="btn btn-light">Annuler</a>
+                        <button type="submit" class="btn btn-info"><i class="bi bi-check-circle me-2"></i>Confirmer</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div></div>
+</div>
+{% endblock %}

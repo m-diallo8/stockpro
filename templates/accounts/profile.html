@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+
+{% block title %}Mon Profil{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-4">
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">Mon Profil</h2>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'dashboard:index' %}">Accueil</a></li>
+                    <li class="breadcrumb-item active">Profil</li>
+                </ol>
+            </nav>
+        </div>
+        <a href="{% url 'accounts:profile_edit' %}" class="btn btn-primary">
+            <i class="bi bi-pencil me-2"></i>Modifier
+        </a>
+    </div>
+    
+    <div class="row">
+        <!-- User Info Card -->
+        <div class="col-lg-4 mb-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body text-center p-4">
+                    {% if user.avatar %}
+                    <img src="{{ user.avatar.url }}" alt="Avatar" class="rounded-circle mb-3" width="120" height="120">
+                    {% else %}
+                    <div class="avatar-placeholder bg-primary text-white rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 120px; height: 120px; font-size: 3rem;">
+                        {{ user.get_full_name|default:user.username|first|upper }}
+                    </div>
+                    {% endif %}
+                    
+                    <h4 class="mb-1">{{ user.get_full_name|default:user.username }}</h4>
+                    <span class="badge bg-primary mb-3">{{ user.get_role_display }}</span>
+                    <p class="text-muted mb-2"><i class="bi bi-envelope me-2"></i>{{ user.email|default:"Non renseigné" }}</p>
+                    <p class="text-muted mb-2"><i class="bi bi-telephone me-2"></i>{{ user.phone|default:"Non renseigné" }}</p>
+                    <p class="text-muted mb-0"><i class="bi bi-building me-2"></i>{{ user.department|default:"Non renseigné" }}</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Details Card -->
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-transparent border-0 pt-4 px-4">
+                    <h5 class="mb-0">Informations du compte</h5>
+                </div>
+                <div class="card-body px-4">
+                    <div class="row mb-3">
+                        <div class="col-sm-4 text-muted">Nom d'utilisateur</div>
+                        <div class="col-sm-8 fw-medium">{{ user.username }}</div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-sm-4 text-muted">Nom complet</div>
+                        <div class="col-sm-8 fw-medium">{{ user.get_full_name|default:"Non renseigné" }}</div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-sm-4 text-muted">Email</div>
+                        <div class="col-sm-8 fw-medium">{{ user.email|default:"Non renseigné" }}</div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-sm-4 text-muted">Téléphone</div>
+                        <div class="col-sm-8 fw-medium">{{ user.phone|default:"Non renseigné" }}</div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-sm-4 text-muted">Rôle</div>
+                        <div class="col-sm-8">
+                            <span class="badge bg-info">{{ user.get_role_display }}</span>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-sm-4 text-muted">Dernière connexion</div>
+                        <div class="col-sm-8 fw-medium">{{ user.last_login|date:"d/m/Y H:i"|default:"Jamais" }}</div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-sm-4 text-muted">Date d'inscription</div>
+                        <div class="col-sm-8 fw-medium">{{ user.date_joined|date:"d/m/Y H:i" }}</div>
+                    </div>
+                </div>
+                <div class="card-footer bg-transparent border-0 pb-4 px-4">
+                    <a href="{% url 'accounts:password_change' %}" class="btn btn-outline-warning">
+                        <i class="bi bi-key me-2"></i>Changer le mot de passe
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

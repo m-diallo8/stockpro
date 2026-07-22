@@ -1,0 +1,274 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-4">
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">{{ title }}</h2>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'dashboard:index' %}">Accueil</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'products:list' %}">Produits</a></li>
+                    <li class="breadcrumb-item active">{{ title }}</li>
+                </ol>
+            </nav>
+        </div>
+        <a href="{% url 'products:list' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-2"></i>Retour
+        </a>
+    </div>
+    
+    <div class="row">
+        <div class="col-lg-10 mx-auto">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-transparent border-0 pt-4 px-4">
+                    <h5 class="mb-0">
+                        <i class="bi bi-{% if is_edit %}pencil{% else %}plus-circle{% endif %} me-2"></i>
+                        {{ title }}
+                    </h5>
+                </div>
+                <div class="card-body px-4">
+                    <form method="post" enctype="multipart/form-data" novalidate>
+                        {% csrf_token %}
+                        
+                        {% if form.errors %}
+                        <div class="alert alert-danger">
+                            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                            <strong>Erreur !</strong> Veuillez corriger les erreurs ci-dessous.
+                        </div>
+                        {% endif %}
+                        
+                        <!-- Informations de base -->
+                        <h6 class="text-primary mb-3">
+                            <i class="bi bi-info-circle me-2"></i>Informations de base
+                        </h6>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-8">
+                                <label for="{{ form.name.id_for_label }}" class="form-label">
+                                    Nom du produit <span class="text-danger">*</span>
+                                </label>
+                                {{ form.name }}
+                                {% if form.name.errors %}
+                                <div class="invalid-feedback d-block">{{ form.name.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-4">
+                                <label for="{{ form.barcode.id_for_label }}" class="form-label">
+                                    Code-barres
+                                </label>
+                                {{ form.barcode }}
+                                {% if form.barcode.errors %}
+                                <div class="invalid-feedback d-block">{{ form.barcode.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.short_description.id_for_label }}" class="form-label">
+                                Description courte
+                            </label>
+                            {{ form.short_description }}
+                            {% if form.short_description.errors %}
+                            <div class="invalid-feedback d-block">{{ form.short_description.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.description.id_for_label }}" class="form-label">
+                                Description détaillée
+                            </label>
+                            {{ form.description }}
+                            {% if form.description.errors %}
+                            <div class="invalid-feedback d-block">{{ form.description.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Classification -->
+                        <hr class="my-4">
+                        <h6 class="text-primary mb-3">
+                            <i class="bi bi-tags me-2"></i>Classification
+                        </h6>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-4">
+                                <label for="{{ form.category.id_for_label }}" class="form-label">Catégorie</label>
+                                {{ form.category }}
+                                {% if form.category.errors %}
+                                <div class="invalid-feedback d-block">{{ form.category.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-4">
+                                <label for="{{ form.brand.id_for_label }}" class="form-label">Marque</label>
+                                {{ form.brand }}
+                                {% if form.brand.errors %}
+                                <div class="invalid-feedback d-block">{{ form.brand.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-4">
+                                <label for="{{ form.unit.id_for_label }}" class="form-label">
+                                    Unité <span class="text-danger">*</span>
+                                </label>
+                                {{ form.unit }}
+                                {% if form.unit.errors %}
+                                <div class="invalid-feedback d-block">{{ form.unit.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <!-- Prix -->
+                        <hr class="my-4">
+                        <h6 class="text-primary mb-3">
+                            <i class="bi bi-cash-stack me-2"></i>Prix et TVA
+                        </h6>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-3">
+                                <label for="{{ form.cost_price.id_for_label }}" class="form-label">
+                                    Prix d'achat (FCFA)
+                                </label>
+                                {{ form.cost_price }}
+                                {% if form.cost_price.errors %}
+                                <div class="invalid-feedback d-block">{{ form.cost_price.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-3">
+                                <label for="{{ form.selling_price.id_for_label }}" class="form-label">
+                                    Prix de vente (FCFA) <span class="text-danger">*</span>
+                                </label>
+                                {{ form.selling_price }}
+                                {% if form.selling_price.errors %}
+                                <div class="invalid-feedback d-block">{{ form.selling_price.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-3">
+                                <label for="{{ form.wholesale_price.id_for_label }}" class="form-label">
+                                    Prix de gros (FCFA)
+                                </label>
+                                {{ form.wholesale_price }}
+                                {% if form.wholesale_price.errors %}
+                                <div class="invalid-feedback d-block">{{ form.wholesale_price.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-3">
+                                <label for="{{ form.tax_rate.id_for_label }}" class="form-label">TVA</label>
+                                {{ form.tax_rate }}
+                                {% if form.tax_rate.errors %}
+                                <div class="invalid-feedback d-block">{{ form.tax_rate.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-3">
+                                <label for="{{ form.max_discount.id_for_label }}" class="form-label">
+                                    Remise max (%)
+                                </label>
+                                {{ form.max_discount }}
+                                {% if form.max_discount.errors %}
+                                <div class="invalid-feedback d-block">{{ form.max_discount.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <!-- Stock -->
+                        <hr class="my-4">
+                        <h6 class="text-primary mb-3">
+                            <i class="bi bi-boxes me-2"></i>Gestion du stock
+                        </h6>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-4">
+                                <label for="{{ form.min_stock.id_for_label }}" class="form-label">
+                                    Stock minimum
+                                </label>
+                                {{ form.min_stock }}
+                                {% if form.min_stock.errors %}
+                                <div class="invalid-feedback d-block">{{ form.min_stock.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-4">
+                                <label for="{{ form.max_stock.id_for_label }}" class="form-label">
+                                    Stock maximum
+                                </label>
+                                {{ form.max_stock }}
+                                {% if form.max_stock.errors %}
+                                <div class="invalid-feedback d-block">{{ form.max_stock.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <!-- Image -->
+                        <hr class="my-4">
+                        <h6 class="text-primary mb-3">
+                            <i class="bi bi-image me-2"></i>Image du produit
+                        </h6>
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.image.id_for_label }}" class="form-label">
+                                Image principale
+                            </label>
+                            {{ form.image }}
+                            <small class="text-muted d-block mt-1">Format recommandé : 800x800px, max 2MB</small>
+                            {% if form.image.errors %}
+                            <div class="invalid-feedback d-block">{{ form.image.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Statut -->
+                        <hr class="my-4">
+                        <h6 class="text-primary mb-3">
+                            <i class="bi bi-toggle-on me-2"></i>Statut
+                        </h6>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-4">
+                                <label for="{{ form.status.id_for_label }}" class="form-label">Statut</label>
+                                {{ form.status }}
+                                {% if form.status.errors %}
+                                <div class="invalid-feedback d-block">{{ form.status.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-check mt-4">
+                                    {{ form.is_featured }}
+                                    <label class="form-check-label" for="{{ form.is_featured.id_for_label }}">
+                                        Produit vedette
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Notes internes -->
+                        <hr class="my-4">
+                        <div class="mb-3">
+                            <label for="{{ form.internal_notes.id_for_label }}" class="form-label">
+                                Notes internes
+                            </label>
+                            {{ form.internal_notes }}
+                            {% if form.internal_notes.errors %}
+                            <div class="invalid-feedback d-block">{{ form.internal_notes.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Boutons -->
+                        <div class="d-flex justify-content-end gap-2 mt-4">
+                            <a href="{% url 'products:list' %}" class="btn btn-light">
+                                <i class="bi bi-x-circle me-2"></i>Annuler
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-circle me-2"></i>
+                                {% if is_edit %}Enregistrer les modifications{% else %}Créer le produit{% endif %}
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

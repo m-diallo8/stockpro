@@ -1,0 +1,38 @@
+﻿{% extends 'base.html' %}{% load static %}{% load currency_tags %}
+{% block title %}Tableau de bord - Comptable{% endblock %}
+{% block extra_css %}
+<style>
+    .welcome-banner { background: linear-gradient(135deg, #7c3aed, #8b5cf6); border-radius: 20px; color: #fff; padding: 25px; margin-bottom: 24px; }
+    .stat-card { border-radius: 16px; transition: all 0.3s; border: none; }
+    .stat-card:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0,0,0,0.1) !important; }
+    .stat-icon { width: 45px; height: 45px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; }
+</style>
+{% endblock %}
+{% block content %}
+<div class="container-fluid p-4">
+    <div class="welcome-banner">
+        <h4>👋 Bonjour, {{ user.get_full_name|default:user.username }} !</h4>
+        <p class="mb-0 opacity-75">{{ current_time|date:"l d F Y" }} • Comptable</p>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-2"><div class="card stat-card shadow-sm p-3 text-center"><div class="stat-icon bg-primary bg-opacity-10 text-primary mx-auto mb-2"><i class="bi bi-graph-up"></i></div><h6>{{ sales_month|fcfa }}</h6><small>Ventes mois</small></div></div>
+        <div class="col-md-2"><div class="card stat-card shadow-sm p-3 text-center"><div class="stat-icon bg-warning bg-opacity-10 text-warning mx-auto mb-2"><i class="bi bi-truck"></i></div><h6>{{ purchases_month|fcfa }}</h6><small>Achats mois</small></div></div>
+        <div class="col-md-2"><div class="card stat-card shadow-sm p-3 text-center"><div class="stat-icon bg-{% if profit >= 0 %}success{% else %}danger{% endif %} bg-opacity-10 text-{% if profit >= 0 %}success{% else %}danger{% endif %} mx-auto mb-2"><i class="bi bi-piggy-bank"></i></div><h6>{{ profit|fcfa }}</h6><small>Bénéfice</small></div></div>
+        <div class="col-md-2"><div class="card stat-card shadow-sm p-3 text-center"><div class="stat-icon bg-info bg-opacity-10 text-info mx-auto mb-2"><i class="bi bi-cash"></i></div><h6>{{ total_cash|fcfa }}</h6><small>Caisse</small></div></div>
+        <div class="col-md-2"><div class="card stat-card shadow-sm p-3 text-center"><div class="stat-icon bg-success bg-opacity-10 text-success mx-auto mb-2"><i class="bi bi-bank"></i></div><h6>{{ total_bank|fcfa }}</h6><small>Banque</small></div></div>
+        <div class="col-md-2"><div class="card stat-card shadow-sm p-3 text-center"><div class="stat-icon bg-danger bg-opacity-10 text-danger mx-auto mb-2"><i class="bi bi-receipt"></i></div><h6>{{ total_receivables|fcfa }}</h6><small>Créances</small></div></div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <div class="card stat-card shadow-sm"><div class="card-header bg-transparent d-flex justify-content-between"><h6>📄 Factures impayées</h6><a href="{% url 'invoices:invoice_list' %}" class="btn btn-sm btn-outline-danger">Tout voir</a></div>
+            <div class="card-body p-0">{% for inv in unpaid_invoices %}<div class="p-2 border-bottom d-flex justify-content-between"><div><strong>{{ inv.invoice_number }}</strong><br><small>{{ inv.customer.full_name }} • {{ inv.due_date|date:"d/m/Y" }}</small></div><span class="text-danger fw-bold">{{ inv.remaining_amount|fcfa }}</span></div>{% empty %}<p class="text-success p-3">✅ Aucune facture impayée</p>{% endfor %}</div></div>
+        </div>
+        <div class="col-md-6 mb-3">
+            <div class="card stat-card shadow-sm"><div class="card-header bg-transparent d-flex justify-content-between"><h6>🚚 Dettes fournisseurs</h6><a href="{% url 'purchases:purchase_list' %}" class="btn btn-sm btn-outline-warning">Tout voir</a></div>
+            <div class="card-body p-0">{% for po in unpaid_purchases %}<div class="p-2 border-bottom d-flex justify-content-between"><div><strong>{{ po.order_number }}</strong><br><small>{{ po.supplier.company_name }}</small></div><span class="text-warning fw-bold">{{ po.remaining_amount|fcfa }}</span></div>{% empty %}<p class="text-success p-3">✅ Aucune dette</p>{% endfor %}</div></div>
+        </div>
+    </div>
+</div>
+{% endblock %}

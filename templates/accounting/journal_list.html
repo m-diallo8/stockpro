@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% load currency_tags %}
+
+{% block title %}Journal{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-4">
+    <div class="d-flex justify-content-between mb-4">
+        <h2>Journal</h2>
+        <a href="{% url 'accounting:journal_create' %}" class="btn btn-primary"><i class="bi bi-plus-lg me-2"></i>Nouvelle écriture</a>
+    </div>
+    
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-0">
+            <table class="table table-hover mb-0">
+                <thead class="table-light"><tr><th>Date</th><th>Journal</th><th>Référence</th><th>Libellé</th><th>Débit</th><th>Crédit</th><th>Statut</th></tr></thead>
+                <tbody>
+                    {% for entry in entries %}
+                    <tr>
+                        <td>{{ entry.entry_date|date:"d/m/Y" }}</td>
+                        <td>{{ entry.journal.code }}</td>
+                        <td>{{ entry.reference|default:"-" }}</td>
+                        <td><a href="{% url 'accounting:journal_detail' entry.pk %}">{{ entry.description|truncatechars:50 }}</a></td>
+                        <td>{{ entry.total_debit|fcfa }}</td>
+                        <td>{{ entry.total_credit|fcfa }}</td>
+                        <td>{% if entry.is_posted %}<span class="badge bg-success">Validée</span>{% else %}<span class="badge bg-warning">Brouillon</span>{% endif %}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="7" class="text-center py-4">Aucune écriture</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

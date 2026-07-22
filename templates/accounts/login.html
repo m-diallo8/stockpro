@@ -1,0 +1,176 @@
+{% extends 'base_auth.html' %}
+{% load static %}
+
+{% block title %}Connexion - STOCKPRO{% endblock %}
+
+{% block auth_content %}
+<div class="auth-container">
+    <div class="auth-wrapper">
+        <!-- Côté gauche - Marque -->
+        <div class="auth-brand">
+            <div class="brand-pattern"></div>
+            <div class="brand-content">
+                <div class="brand-logo animate__animated animate__fadeInDown">
+                    <svg width="80" height="80" viewBox="0 0 80 80" fill="none">
+                        <rect width="80" height="80" rx="20" fill="rgba(255,255,255,0.15)"/>
+                        <path d="M25 30H55L50 55H30L25 30Z" fill="white" opacity="0.9"/>
+                        <rect x="35" y="20" width="10" height="10" rx="3" fill="white"/>
+                        <rect x="30" y="55" width="20" height="5" rx="2" fill="white" opacity="0.7"/>
+                    </svg>
+                </div>
+                <h1 class="brand-title animate__animated animate__fadeInUp">STOCKPRO</h1>
+                <p class="brand-subtitle animate__animated animate__fadeInUp">Logiciel Professionnel de Gestion de Stock</p>
+                
+                <div class="brand-features animate__animated animate__fadeInUp">
+                    <div class="feature-item">
+                        <div class="feature-icon"><i class="bi bi-box-seam"></i></div>
+                        <div class="feature-text">
+                            <strong>Gestion complète</strong>
+                            <span>Stocks, achats, ventes</span>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon"><i class="bi bi-graph-up"></i></div>
+                        <div class="feature-text">
+                            <strong>Analyses & Rapports</strong>
+                            <span>Tableaux de bord dynamiques</span>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon"><i class="bi bi-shield-check"></i></div>
+                        <div class="feature-text">
+                            <strong>Sécurisé</strong>
+                            <span>Multi-utilisateurs, 2FA</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="brand-footer">
+                <span>&copy; {% now "Y" %} STOCKPRO</span>
+                <span class="mx-2">•</span>
+                <span>v{{ APP_VERSION }}</span>
+            </div>
+        </div>
+        
+        <!-- Côté droit - Formulaire -->
+        <div class="auth-form">
+            <div class="form-content">
+                <div class="form-header">
+                    <div class="form-avatar">
+                        <i class="bi bi-person"></i>
+                    </div>
+                    <h2>Connexion</h2>
+                    <p>Accédez à votre espace de travail</p>
+                </div>
+                
+                <form method="post" novalidate id="loginForm" class="animate__animated animate__fadeIn">
+                    {% csrf_token %}
+                    
+                    {% if form.errors %}
+                    <div class="alert alert-custom alert-danger animate__animated animate__shakeX">
+                        <div class="alert-icon"><i class="bi bi-exclamation-triangle-fill"></i></div>
+                        <div class="alert-content">
+                            <strong>Identifiants incorrects</strong>
+                            <small>Vérifiez votre nom d'utilisateur et mot de passe.</small>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    {% if messages %}
+                    {% for message in messages %}
+                    <div class="alert alert-custom alert-{{ message.tags }} animate__animated animate__fadeIn">
+                        <div class="alert-icon"><i class="bi bi-info-circle-fill"></i></div>
+                        <div class="alert-content">{{ message }}</div>
+                    </div>
+                    {% endfor %}
+                    {% endif %}
+                    
+                    <div class="form-floating mb-3">
+                        {{ form.username }}
+                        <label for="{{ form.username.id_for_label }}">
+                            <i class="bi bi-person me-1"></i>Nom d'utilisateur
+                        </label>
+                        <div class="input-focus-border"></div>
+                    </div>
+                    
+                    <div class="form-floating mb-3 password-field">
+                        {{ form.password }}
+                        <label for="{{ form.password.id_for_label }}">
+                            <i class="bi bi-lock me-1"></i>Mot de passe
+                        </label>
+                        <button type="button" class="password-toggle" tabindex="-1">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                        <div class="input-focus-border"></div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <div class="form-check custom-checkbox">
+                            {{ form.remember_me }}
+                            <label class="form-check-label" for="{{ form.remember_me.id_for_label }}">
+                                Se souvenir de moi
+                            </label>
+                        </div>
+                        <a href="{% url 'accounts:password_reset' %}" class="forgot-link">Mot de passe oublié ?</a>
+                    </div>
+                    
+                    <button type="submit" class="btn-login" id="loginBtn">
+                        <span class="btn-text">
+                            <i class="bi bi-box-arrow-in-right me-2"></i>Se connecter
+                        </span>
+                        <span class="btn-loader" style="display:none;">
+                            <span class="spinner"></span>Connexion en cours...
+                        </span>
+                    </button>
+                    
+                    <div class="form-secure">
+                        <i class="bi bi-shield-lock me-1"></i>
+                        Connexion sécurisée •
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Animation du formulaire
+    document.addEventListener('DOMContentLoaded', function() {
+        // Toggle password visibility
+        document.querySelectorAll('.password-toggle').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const input = this.parentElement.querySelector('input');
+                const icon = this.querySelector('i');
+                if (input.type === 'password') {
+                    input.type = 'text';
+                    icon.classList.replace('bi-eye', 'bi-eye-slash');
+                } else {
+                    input.type = 'password';
+                    icon.classList.replace('bi-eye-slash', 'bi-eye');
+                }
+            });
+        });
+        
+        // Loading state
+        document.getElementById('loginForm').addEventListener('submit', function() {
+            const btn = document.getElementById('loginBtn');
+            btn.querySelector('.btn-text').style.display = 'none';
+            btn.querySelector('.btn-loader').style.display = 'flex';
+            btn.classList.add('loading');
+            btn.disabled = true;
+        });
+        
+        // Focus animation
+        document.querySelectorAll('.form-floating input').forEach(input => {
+            input.addEventListener('focus', function() {
+                this.parentElement.classList.add('focused');
+            });
+            input.addEventListener('blur', function() {
+                this.parentElement.classList.remove('focused');
+            });
+        });
+    });
+</script>
+{% endblock %}

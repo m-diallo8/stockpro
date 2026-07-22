@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}Workflows{% endblock %}
+{% block content %}
+<div class="container-fluid p-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="bi bi-diagram-3 me-2"></i>Workflows</h2>
+        <a href="{% url 'workflow:rule_list' %}" class="btn btn-outline-info"><i class="bi bi-lightning me-1"></i>Règles automatiques</a>
+    </div>
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm mb-3">
+                <div class="card-header"><h6>Workflows actifs</h6></div>
+                <div class="card-body p-0">
+                    <table class="table table-sm mb-0">
+                        <thead><tr><th>Nom</th><th>Cible</th><th>Étapes</th></tr></thead>
+                        <tbody>
+                            {% for w in workflows %}
+                            <tr><td>{{ w.name }}</td><td>{{ w.get_target_model_display }}</td><td>{{ w.steps.count }}</td></tr>
+                            {% empty %}
+                            <tr><td colspan="3" class="text-center">Aucun workflow</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header"><h6>Mes demandes en cours</h6></div>
+                <div class="card-body p-0">
+                    <table class="table table-sm mb-0">
+                        <thead><tr><th>Workflow</th><th>Objet</th><th>Étape</th><th>Statut</th></tr></thead>
+                        <tbody>
+                            {% for i in instances %}
+                            <tr><td>{{ i.workflow.name }}</td><td>#{{ i.object_id }}</td><td>{{ i.current_step.name|default:"-" }}</td><td><span class="badge bg-{% if i.status == 'APPROVED' %}success{% elif i.status == 'REJECTED' %}danger{% else %}warning{% endif %}">{{ i.get_status_display }}</span></td></tr>
+                            {% empty %}
+                            <tr><td colspan="4" class="text-center">Aucune demande</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

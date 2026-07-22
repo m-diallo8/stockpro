@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="container-fluid p-4">
+    <h2>{{ store.name }} <code>{{ store.code }}</code></h2>
+    <div class="row mt-3">
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm mb-3">
+                <div class="card-header"><h6>Informations</h6></div>
+                <div class="card-body">
+                    <p><strong>Adresse:</strong> {{ store.address|default:"-" }}</p>
+                    <p><strong>Ville:</strong> {{ store.city|default:"-" }}</p>
+                    <p><strong>Téléphone:</strong> {{ store.phone|default:"-" }}</p>
+                    <p><strong>Email:</strong> {{ store.email|default:"-" }}</p>
+                    <p><strong>Statut:</strong> <span class="badge bg-{% if store.is_active %}success{% else %}secondary{% endif %}">{% if store.is_active %}Actif{% else %}Inactif{% endif %}</span></p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header"><h6>Derniers transferts</h6></div>
+                <div class="card-body p-0">
+                    <table class="table table-sm mb-0">
+                        <thead><tr><th>Produit</th><th>Qté</th><th>Statut</th></tr></thead>
+                        <tbody>
+                            {% for t in transfers %}
+                            <tr><td>{{ t.product.name }}</td><td>{{ t.quantity }}</td><td>{{ t.get_status_display }}</td></tr>
+                            {% empty %}
+                            <tr><td colspan="3" class="text-center">Aucun transfert</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

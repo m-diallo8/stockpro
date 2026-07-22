@@ -1,0 +1,140 @@
+{% extends 'base.html' %}{% load static %}{% load currency_tags %}
+{% block title %}Tableau de bord - RH{% endblock %}
+{% block extra_css %}
+<style>
+    .hr-header { background: linear-gradient(135deg, #0891b2, #06b6d4); border-radius: 20px; color: #fff; padding: 30px; margin-bottom: 24px; }
+    .stat-card { border-radius: 16px; transition: all 0.3s; border: none; }
+    .stat-card:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0,0,0,0.1); }
+    .employee-avatar { width: 45px; height: 45px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.1rem; color: #fff; }
+    .leave-item { border-left: 3px solid #f59e0b; padding: 10px 15px; border-radius: 0 10px 10px 0; background: #fffbeb; margin-bottom: 8px; }
+    .birthday-item { border-left: 3px solid #ec4899; padding: 8px 15px; border-radius: 0 10px 10px 0; background: #fdf2f8; margin-bottom: 8px; }
+</style>
+{% endblock %}
+{% block content %}
+<div class="container-fluid p-4">
+    <!-- Header -->
+    <div class="hr-header">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h3><i class="bi bi-person-badge me-2"></i>Ressources Humaines</h3>
+                <p class="mb-0 opacity-75">Bienvenue, {{ user.get_full_name|default:user.username }} • {{ current_time|date:"l d F Y" }}</p>
+            </div>
+            <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                <a href="{% url 'hr:dashboard' %}" class="btn btn-light me-2"><i class="bi bi-people me-1"></i>Gestion RH</a>
+                <a href="{% url 'hr:leave_create' %}" class="btn btn-outline-light"><i class="bi bi-calendar-plus me-1"></i>Nouveau Congé</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- KPIs RH -->
+    <div class="row g-3 mb-4">
+        <div class="col-xl-3 col-md-6">
+            <div class="card stat-card shadow-sm p-3 text-center">
+                <i class="bi bi-people-fill fs-1 text-primary"></i>
+                <h2>{{ total_employees }}</h2>
+                <small class="text-muted">Employés actifs</small>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="card stat-card shadow-sm p-3 text-center">
+                <i class="bi bi-calendar-check fs-1 text-warning"></i>
+                <h2>{{ pending_leaves }}</h2>
+                <small class="text-muted">Congés en attente</small>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="card stat-card shadow-sm p-3 text-center">
+                <i class="bi bi-clipboard-check fs-1 text-success"></i>
+                <h2>{{ today_attendance }}</h2>
+                <small class="text-muted">Présents aujourd'hui</small>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="card stat-card shadow-sm p-3 text-center">
+                <i class="bi bi-star-fill fs-1 text-info"></i>
+                <h2>{{ reviews_this_month }}</h2>
+                <small class="text-muted">Évaluations ce mois</small>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Congés en attente -->
+        <div class="col-lg-6 mb-4">
+            <div class="card stat-card shadow-sm">
+                <div class="card-header bg-transparent d-flex justify-content-between">
+                    <h6><i class="bi bi-calendar-x me-2"></i>Congés en attente d'approbation</h6>
+                    <a href="{% url 'hr:leave_list' %}" class="btn btn-sm btn-outline-warning">Tout voir</a>
+                </div>
+                <div class="card-body">
+                    {% for leave in leaves_pending %}
+                    <div class="leave-item">
+                        <div class="d-flex justify-content-between">
+                            <strong>{{ leave.employee.user.get_full_name }}</strong>
+                            <span class="badge bg-warning text-dark">{{ leave.get_leave_type_display }}</span>
+                        </div>
+                        <small>Du {{ leave.start_date|date:"d/m/Y" }} au {{ leave.end_date|date:"d/m/Y" }} • {{ leave.total_days }} jour(s)</small>
+                        <div class="mt-1">
+                            <a href="{% url 'hr:leave_approve' leave.pk %}" class="btn btn-success btn-sm">Approuver</a>
+                            <a href="{% url 'hr:leave_reject' leave.pk %}" class="btn btn-danger btn-sm">Refuser</a>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <p class="text-success text-center py-3"><i class="bi bi-check-circle me-1"></i>Aucune demande en attente</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Anniversaires du mois -->
+        <div class="col-lg-6 mb-4">
+            <div class="card stat-card shadow-sm">
+                <div class="card-header bg-transparent"><h6><i class="bi bi-gift me-2"></i>🎂 Anniversaires du mois</h6></div>
+                <div class="card-body">
+                    {% for emp in birthdays %}
+                    <div class="birthday-item">
+                        <div class="d-flex align-items-center">
+                            <div class="employee-avatar bg-pink me-3">{{ emp.user.get_full_name|first|upper }}</div>
+                            <div>
+                                <strong>{{ emp.user.get_full_name }}</strong>
+                                <br><small>{{ emp.position|default:"-" }} • {{ emp.birth_date|date:"d F" }}</small>
+                            </div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <p class="text-muted text-center py-3">Aucun anniversaire ce mois</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Équipe -->
+    <div class="card stat-card shadow-sm">
+        <div class="card-header bg-transparent d-flex justify-content-between">
+            <h6><i class="bi bi-people me-2"></i>Mon équipe</h6>
+            <a href="{% url 'hr:employee_list' %}" class="btn btn-sm btn-outline-primary">Tout voir</a>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                {% for emp in employees %}
+                <div class="col-md-4 mb-3">
+                    <div class="d-flex align-items-center p-2 border rounded">
+                        <div class="employee-avatar bg-{% cycle 'primary' 'success' 'warning' 'info' 'danger' %} me-3">
+                            {{ emp.user.get_full_name|first|upper }}
+                        </div>
+                        <div>
+                            <strong>{{ emp.user.get_full_name }}</strong>
+                            <br><small class="text-muted">{{ emp.position|default:"-" }} • {{ emp.department|default:"-" }}</small>
+                            <br><span class="badge bg-{% if emp.status == 'ACTIVE' %}success{% else %}secondary{% endif %}">{{ emp.get_status_display }}</span>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <p class="text-muted text-center py-3">Aucun employé</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

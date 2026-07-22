@@ -1,0 +1,165 @@
+{% extends 'base.html' %}{% load static %}{% load currency_tags %}
+{% block title %}Tableau de bord - Administrateur{% endblock %}
+{% block extra_css %}
+<link href="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.css" rel="stylesheet">
+<style>
+    .welcome-banner { background: linear-gradient(135deg, #1e40af, #2563eb, #3b82f6); border-radius: 20px; color: #fff; padding: 30px; margin-bottom: 24px; position: relative; overflow: hidden; }
+    .welcome-banner::after { content: ''; position: absolute; top: -50%; right: -10%; width: 300px; height: 300px; background: rgba(255,255,255,0.05); border-radius: 50%; }
+    .stat-card { border-radius: 16px; transition: all 0.3s; cursor: pointer; border: none; }
+    .stat-card:hover { transform: translateY(-3px); box-shadow: 0 10px 30px rgba(0,0,0,0.1) !important; }
+    .stat-icon { width: 50px; height: 50px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; }
+    .quick-action { padding: 20px; border-radius: 14px; text-align: center; text-decoration: none; color: #1e293b; transition: all 0.3s; display: block; border: 1px solid #e2e8f0; }
+    .quick-action:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0,0,0,0.08); border-color: #2563eb; }
+    .quick-action i { font-size: 2rem; margin-bottom: 8px; }
+    .alert-mini { border-radius: 12px; padding: 10px 14px; font-size: 0.85rem; display: flex; align-items: center; gap: 8px; }
+</style>
+{% endblock %}
+{% block content %}
+<div class="container-fluid p-4">
+    <!-- Bannière -->
+    <div class="welcome-banner">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h3 class="mb-2">👋 Bonjour, {{ user.get_full_name|default:user.username }} !</h3>
+                <p class="mb-0 opacity-75">{{ current_time|date:"l d F Y" }} • Tableau de bord Administrateur</p>
+            </div>
+            <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                <a href="/admin/" class="btn btn-light me-2"><i class="bi bi-gear me-1"></i>Admin</a>
+                <a href="{% url 'reports:index' %}" class="btn btn-outline-light"><i class="bi bi-file-earmark-text me-1"></i>Rapports</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats principales -->
+    <div class="row g-3 mb-4">
+        <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
+            <div class="card stat-card shadow-sm h-100">
+                <div class="card-body text-center">
+                    <div class="stat-icon bg-primary bg-opacity-10 text-primary mx-auto mb-2"><i class="bi bi-cart-check"></i></div>
+                    <h5 class="mb-0">{{ sales_today|fcfa }}</h5>
+                    <small class="text-muted">Ventes jour ({{ sales_today_count }})</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
+            <div class="card stat-card shadow-sm h-100">
+                <div class="card-body text-center">
+                    <div class="stat-icon bg-success bg-opacity-10 text-success mx-auto mb-2"><i class="bi bi-graph-up"></i></div>
+                    <h5 class="mb-0">{{ sales_month|fcfa }}</h5>
+                    <small class="text-muted">Ventes mois ({{ sales_month_count }})</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
+            <div class="card stat-card shadow-sm h-100">
+                <div class="card-body text-center">
+                    <div class="stat-icon bg-warning bg-opacity-10 text-warning mx-auto mb-2"><i class="bi bi-truck"></i></div>
+                    <h5 class="mb-0">{{ purchases_month|fcfa }}</h5>
+                    <small class="text-muted">Achats mois</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
+            <div class="card stat-card shadow-sm h-100">
+                <div class="card-body text-center">
+                    <div class="stat-icon bg-info bg-opacity-10 text-info mx-auto mb-2"><i class="bi bi-piggy-bank"></i></div>
+                    <h5 class="mb-0 {% if profit >= 0 %}text-success{% else %}text-danger{% endif %}">{{ profit|fcfa }}</h5>
+                    <small class="text-muted">Bénéfice</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
+            <div class="card stat-card shadow-sm h-100">
+                <div class="card-body text-center">
+                    <div class="stat-icon bg-danger bg-opacity-10 text-danger mx-auto mb-2"><i class="bi bi-exclamation-diamond"></i></div>
+                    <h5 class="mb-0">{{ out_stock }}</h5>
+                    <small class="text-muted">Ruptures ({{ low_stock }} faibles)</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
+            <div class="card stat-card shadow-sm h-100">
+                <div class="card-body text-center">
+                    <div class="stat-icon bg-secondary bg-opacity-10 text-secondary mx-auto mb-2"><i class="bi bi-cash-stack"></i></div>
+                    <h5 class="mb-0">{{ total_cash|fcfa }}</h5>
+                    <small class="text-muted">Trésorerie</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alertes -->
+    {% if alerts %}
+    <div class="row mb-4">
+        {% for alert in alerts %}
+        <div class="col-md-6 mb-2">
+            <div class="alert-mini bg-{{ alert.type }} bg-opacity-10 text-{{ alert.type }}">
+                <i class="bi bi-{% if alert.type == 'danger' %}exclamation-circle{% else %}exclamation-triangle{% endif %}"></i>
+                {{ alert.message }}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Graphiques -->
+    <div class="row mb-4">
+        <div class="col-lg-8 mb-3">
+            <div class="card stat-card shadow-sm h-100">
+                <div class="card-header bg-transparent border-0 pt-3"><h6><i class="bi bi-bar-chart me-2"></i>Ventes 7 jours</h6></div>
+                <div class="card-body"><canvas id="salesChart" height="200"></canvas></div>
+            </div>
+        </div>
+        <div class="col-lg-4 mb-3">
+            <div class="card stat-card shadow-sm h-100">
+                <div class="card-header bg-transparent border-0 pt-3"><h6><i class="bi bi-trophy me-2"></i>Top Produits</h6></div>
+                <div class="card-body"><canvas id="productsChart" height="200"></canvas></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Accès rapides -->
+    <h6 class="mb-3"><i class="bi bi-lightning me-2"></i>Accès rapides</h6>
+    <div class="row g-3 mb-4">
+        <div class="col-md-2 col-sm-4 col-6"><a href="{% url 'sales:pos' %}" class="quick-action"><i class="bi bi-cart-fill text-primary d-block"></i>Point de vente</a></div>
+        <div class="col-md-2 col-sm-4 col-6"><a href="{% url 'products:create' %}" class="quick-action"><i class="bi bi-plus-circle text-success d-block"></i>Nouveau produit</a></div>
+        <div class="col-md-2 col-sm-4 col-6"><a href="{% url 'purchases:purchase_create' %}" class="quick-action"><i class="bi bi-truck text-warning d-block"></i>Nouvelle commande</a></div>
+        <div class="col-md-2 col-sm-4 col-6"><a href="{% url 'invoices:invoice_create' %}" class="quick-action"><i class="bi bi-receipt text-info d-block"></i>Nouvelle facture</a></div>
+        <div class="col-md-2 col-sm-4 col-6"><a href="{% url 'accounts:user_list' %}" class="quick-action"><i class="bi bi-people text-danger d-block"></i>Utilisateurs</a></div>
+        <div class="col-md-2 col-sm-4 col-6"><a href="{% url 'reports:index' %}" class="quick-action"><i class="bi bi-file-earmark-text text-secondary d-block"></i>Rapports</a></div>
+    </div>
+
+    <!-- Listes -->
+    <div class="row">
+        <div class="col-lg-4 mb-3">
+            <div class="card stat-card shadow-sm h-100">
+                <div class="card-header bg-transparent border-0 d-flex justify-content-between"><h6 class="mb-0">🛒 Dernières ventes</h6><a href="{% url 'sales:sale_list' %}" class="btn btn-sm btn-outline-primary">Voir</a></div>
+                <div class="card-body p-0">{% for s in last_sales %}<div class="p-2 border-bottom"><strong>{{ s.sale_number }}</strong> - {{ s.total_amount|fcfa }}<br><small>{{ s.customer.full_name|default:"Client divers" }} • {{ s.sale_date|date:"d/m H:i" }}</small></div>{% empty %}<p class="text-muted p-3">Aucune vente</p>{% endfor %}</div>
+            </div>
+        </div>
+        <div class="col-lg-4 mb-3">
+            <div class="card stat-card shadow-sm h-100">
+                <div class="card-header bg-transparent border-0 d-flex justify-content-between"><h6 class="mb-0">📦 Derniers achats</h6><a href="{% url 'purchases:purchase_list' %}" class="btn btn-sm btn-outline-primary">Voir</a></div>
+                <div class="card-body p-0">{% for p in last_purchases %}<div class="p-2 border-bottom"><strong>{{ p.order_number }}</strong> - {{ p.total_amount|fcfa }}<br><small>{{ p.supplier.company_name }} • {{ p.created_at|date:"d/m/Y" }}</small></div>{% empty %}<p class="text-muted p-3">Aucun achat</p>{% endfor %}</div>
+            </div>
+        </div>
+        <div class="col-lg-4 mb-3">
+            <div class="card stat-card shadow-sm h-100">
+                <div class="card-header bg-transparent border-0"><h6 class="mb-0">⚠️ Stock critique</h6></div>
+                <div class="card-body p-0">
+                    {% for m in last_movements %}
+                    <div class="p-2 border-bottom"><strong>{{ m.product.name|truncatechars:25 }}</strong><br><small>{{ m.warehouse.name }} • {{ m.quantity }} unités</small></div>
+                    {% empty %}<p class="text-success p-3"><i class="bi bi-check-circle me-1"></i>Tout le stock est OK</p>{% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+new Chart(document.getElementById('salesChart'),{type:'bar',data:{labels:{{ sales_chart_labels|safe }},datasets:[{label:'Ventes',data:{{ sales_chart_data|safe }},backgroundColor:'rgba(37,99,235,0.7)',borderRadius:8}]},options:{plugins:{legend:{display:false}},scales:{y:{ticks:{callback:v=>v.toLocaleString('fr-FR')+' FCFA'}}}}});
+new Chart(document.getElementById('productsChart'),{type:'doughnut',data:{labels:[{% for p in top_products %}'{{ p.product__name|truncatechars:15 }}',{% endfor %}],datasets:[{data:[{% for p in top_products %}{{ p.total_qty }},{% endfor %}],backgroundColor:['#2563eb','#10b981','#f59e0b','#ef4444','#8b5cf6']}]}});
+</script>
+{% endblock %}

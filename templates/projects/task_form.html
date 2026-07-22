@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-4">
+    <div class="row">
+        <div class="col-lg-7 mx-auto">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="bi bi-check2-square me-2"></i>{{ title }}</h5>
+                </div>
+                <div class="card-body px-4">
+                    <div class="alert alert-light border mb-3">
+                        <strong>Projet :</strong> {{ project.name }}
+                    </div>
+                    
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Nom de la tâche <span class="text-danger">*</span></label>
+                            <input type="text" name="name" class="form-control form-control-lg" required 
+                                   placeholder="Ex: Créer la maquette, Développer le module...">
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-4">
+                                <label class="form-label">Priorité</label>
+                                <select name="priority" class="form-select">
+                                    <option value="LOW">Basse</option>
+                                    <option value="MEDIUM" selected>Moyenne</option>
+                                    <option value="HIGH">Haute</option>
+                                    <option value="URGENT">Urgente</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Statut</label>
+                                <select name="status" class="form-select">
+                                    <option value="TODO" selected>À faire</option>
+                                    <option value="IN_PROGRESS">En cours</option>
+                                    <option value="REVIEW">En revue</option>
+                                    <option value="DONE">Terminée</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Assigné à</label>
+                                <select name="assigned_to" class="form-select">
+                                    <option value="">Non assigné</option>
+                                    {% for u in users %}
+                                    <option value="{{ u.id }}">{{ u.get_full_name|default:u.username }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-4">
+                                <label class="form-label">Date d'échéance</label>
+                                <input type="date" name="due_date" class="form-control">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Heures estimées</label>
+                                <input type="number" name="estimated_hours" class="form-control" value="0" step="0.5" min="0">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Jalon</label>
+                                <select name="milestone" class="form-select">
+                                    <option value="">Aucun</option>
+                                    {% for m in milestones %}
+                                    <option value="{{ m.id }}">{{ m.name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Description</label>
+                            <textarea name="description" class="form-control" rows="4" 
+                                      placeholder="Description détaillée de la tâche, critères d'acceptation..."></textarea>
+                        </div>
+                        
+                        <div class="d-flex justify-content-end gap-2 mt-4">
+                            <a href="{% url 'projects:project_detail' project.pk %}" class="btn btn-light">
+                                <i class="bi bi-x-circle me-2"></i>Annuler
+                            </a>
+                            <button type="submit" class="btn btn-success">
+                                <i class="bi bi-check-circle me-2"></i>Créer la tâche
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,100 @@
+<!-- Modal Paiement Mobile -->
+<div class="modal fade" id="mobilePaymentModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title"><i class="bi bi-phone me-2"></i>Paiement Mobile</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="mobilePaymentForm">
+                    <input type="hidden" id="mpSaleId" value="">
+                    <input type="hidden" id="mpAmount" value="">
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Fournisseur</label>
+                        <select class="form-select" id="mpProvider" required>
+                            <option value="">Choisir...</option>
+                            <option value="ORANGE_MONEY">🟠 Orange Money</option>
+                            <option value="WAVE">🌊 Wave</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Numéro de téléphone</label>
+                        <div class="input-group">
+                            <span class="input-group-text">+223</span>
+                            <input type="tel" class="form-control" id="mpPhone" 
+                                   placeholder="00 00 00 00" required>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Montant (FCFA)</label>
+                        <input type="number" class="form-control form-control-lg" 
+                               id="mpAmountDisplay" readonly>
+                    </div>
+                    
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle me-2"></i>
+                        Vous recevrez une notification sur votre téléphone pour confirmer le paiement.
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                <button type="button" class="btn btn-success" id="mpPayBtn" onclick="processMobilePayment()">
+                    <i class="bi bi-phone me-1"></i> Payer
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function openMobilePayment(saleId, amount) {
+    document.getElementById('mpSaleId').value = saleId;
+    document.getElementById('mpAmount').value = amount;
+    document.getElementById('mpAmountDisplay').value = amount;
+    new bootstrap.Modal(document.getElementById('mobilePaymentModal')).show();
+}
+
+async function processMobilePayment() {
+    const btn = document.getElementById('mpPayBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Traitement...';
+    
+    const data = {
+        provider: document.getElementById('mpProvider').value,
+        phone: document.getElementById('mpPhone').value,
+        amount: document.getElementById('mpAmount').value,
+        sale_id: document.getElementById('mpSaleId').value,
+        reference: 'PAY-' + Date.now()
+    };
+    
+    try {
+        const response = await fetch('/payments/process/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCookie('csrftoken')
+            },
+            body: JSON.stringify(data)
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            alert('✅ Paiement effectué avec succès !');
+            location.reload();
+        } else {
+            alert('❌ Erreur : ' + (result.error || 'Paiement échoué'));
+        }
+    } catch (error) {
+        alert('❌ Erreur de connexion');
+    }
+    
+    btn.disabled = false;
+    btn.innerHTML = '<i class="bi bi-phone me-1"></i> Payer';
+}
+</script>

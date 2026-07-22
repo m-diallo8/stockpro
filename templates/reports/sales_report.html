@@ -1,0 +1,15 @@
+{% extends 'base.html' %}{% load currency_tags %}
+{% block title %}Rapport Ventes{% endblock %}
+{% block content %}
+<div class="container-fluid p-4">
+    <div class="d-flex justify-content-between mb-4">
+        <h2>Rapport des Ventes</h2>
+        <div>
+            <a href="{% url 'reports:export_csv' 'sales' %}" class="btn btn-outline-success btn-sm"><i class="bi bi-file-earmark-spreadsheet me-1"></i>CSV</a>
+            <a href="{% url 'reports:export_excel' 'sales' %}" class="btn btn-outline-primary btn-sm"><i class="bi bi-file-earmark-excel me-1"></i>Excel</a>
+        </div>
+    </div>
+    <div class="card border-0 shadow-sm mb-3"><div class="card-body text-center"><h4>Total : {{ total|fcfa }} ({{ count }} ventes)</h4></div></div>
+    <div class="card border-0 shadow-sm"><div class="card-body p-0"><table class="table mb-0"><thead class="table-light"><tr><th>N°</th><th>Date</th><th>Client</th><th>Total</th></tr></thead><tbody>{% for s in sales %}<tr><td>{{ s.sale_number }}</td><td>{{ s.sale_date|date:"d/m/Y" }}</td><td>{{ s.customer.full_name }}</td><td>{{ s.total_amount|fcfa }}</td></tr>{% endfor %}</tbody></table></div></div>
+</div>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% load currency_tags %}
+
+{% block title %}Bilan{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-4">
+    <h2 class="mb-4"><i class="bi bi-table me-2"></i>Bilan</h2>
+    
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm mb-3">
+                <div class="card-header bg-success text-white"><h6 class="mb-0">ACTIF</h6></div>
+                <div class="card-body p-0">
+                    <table class="table mb-0">
+                        <tr><td>Caisse</td><td class="text-end">{{ cash_total|fcfa }}</td></tr>
+                        <tr><td>Banque</td><td class="text-end">{{ bank_total|fcfa }}</td></tr>
+                        <tr><td>Stock</td><td class="text-end">{{ stock_value|fcfa }}</td></tr>
+                        <tr><td>Créances clients</td><td class="text-end">{{ receivables|fcfa }}</td></tr>
+                        <tr class="table-success"><td><strong>TOTAL ACTIF</strong></td><td class="text-end"><strong>{{ total_assets|fcfa }}</strong></td></tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm mb-3">
+                <div class="card-header bg-danger text-white"><h6 class="mb-0">PASSIF</h6></div>
+                <div class="card-body p-0">
+                    <table class="table mb-0">
+                        <tr><td>Dettes fournisseurs</td><td class="text-end">{{ payables|fcfa }}</td></tr>
+                        <tr class="table-danger"><td><strong>TOTAL PASSIF</strong></td><td class="text-end"><strong>{{ total_liabilities|fcfa }}</strong></td></tr>
+                    </table>
+                </div>
+            </div>
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-info text-white"><h6 class="mb-0">CAPITAUX PROPRES</h6></div>
+                <div class="card-body p-0">
+                    <table class="table mb-0">
+                        <tr><td>Résultat net</td><td class="text-end">{{ equity|fcfa }}</td></tr>
+                        <tr class="table-info"><td><strong>TOTAL CAPITAUX PROPRES</strong></td><td class="text-end"><strong>{{ equity|fcfa }}</strong></td></tr>
+                    </table>
+                </div>
+            </div>
+            <div class="text-end mt-2"><strong>TOTAL PASSIF + CAPITAUX : {{ total_liabilities_equity|fcfa }}</strong></div>
+        </div>
+    </div>
+</div>
+{% endblock %}

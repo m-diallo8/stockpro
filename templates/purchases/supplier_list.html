@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% load currency_tags %}
+
+{% block title %}Fournisseurs{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">Fournisseurs</h2>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'dashboard:index' %}">Accueil</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'purchases:purchase_list' %}">Achats</a></li>
+                    <li class="breadcrumb-item active">Fournisseurs</li>
+                </ol>
+            </nav>
+        </div>
+        <a href="{% url 'purchases:supplier_create' %}" class="btn btn-primary">
+            <i class="bi bi-plus-lg me-2"></i>Nouveau Fournisseur
+        </a>
+    </div>
+    
+    <div class="row">
+        {% for supplier in suppliers %}
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="mb-1">{{ supplier.company_name }}</h5>
+                    <p class="text-muted mb-2">
+                        <i class="bi bi-person me-1"></i>{{ supplier.contact_name|default:"Contact non défini" }}
+                    </p>
+                    <p class="text-muted mb-2">
+                        <i class="bi bi-telephone me-1"></i>{{ supplier.phone|default:"-" }}
+                    </p>
+                    <p class="text-muted mb-2">
+                        <i class="bi bi-envelope me-1"></i>{{ supplier.email|default:"-" }}
+                    </p>
+                    <hr>
+                    <div class="row text-center">
+                        <div class="col-6">
+                            <h5 class="text-primary mb-0">{{ supplier.total_orders }}</h5>
+                            <small>Commandes</small>
+                        </div>
+                        <div class="col-6">
+                            <h5 class="text-success mb-0">{{ supplier.total_purchases|fcfa }}</h5>
+                            <small>Total achats</small>
+                        </div>
+                    </div>
+                    <div class="mt-2">
+                        <a href="{% url 'purchases:supplier_edit' supplier.pk %}" class="btn btn-sm btn-outline-warning">
+                            <i class="bi bi-pencil"></i> Modifier
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5">
+            <i class="bi bi-people text-muted" style="font-size: 3rem;"></i>
+            <h4 class="mt-2">Aucun fournisseur</h4>
+            <a href="{% url 'purchases:supplier_create' %}" class="btn btn-primary mt-2">Ajouter un fournisseur</a>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

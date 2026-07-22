@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% load currency_tags %}
+
+{% block title %}Paiement{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-4">
+    <div class="row"><div class="col-lg-6 mx-auto">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-warning pt-3 px-4"><h5 class="mb-0"><i class="bi bi-cash me-2"></i>Paiement : {{ order.order_number }}</h5></div>
+            <div class="card-body px-4">
+                <div class="alert alert-info">Total : {{ order.total_amount|fcfa }} | Payé : {{ order.paid_amount|fcfa }} | <strong>Reste : {{ order.remaining_amount|fcfa }}</strong></div>
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3"><label class="form-label">Montant (FCFA)</label>{{ form.amount }}</div>
+                    <div class="row mb-3">
+                        <div class="col-md-6"><label class="form-label">Date</label>{{ form.payment_date }}</div>
+                        <div class="col-md-6"><label class="form-label">Mode</label>{{ form.payment_method }}</div>
+                    </div>
+                    <div class="mb-3"><label class="form-label">Référence</label>{{ form.reference }}</div>
+                    <div class="d-flex justify-content-end gap-2">
+                        <a href="{% url 'purchases:purchase_detail' order.pk %}" class="btn btn-light">Annuler</a>
+                        <button type="submit" class="btn btn-warning"><i class="bi bi-check-circle me-2"></i>Enregistrer</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div></div>
+</div>
+{% endblock %}

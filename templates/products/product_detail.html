@@ -1,0 +1,147 @@
+{% extends 'base.html' %}
+{% load currency_tags %}
+{% load static %}
+
+{% block title %}{{ product.name }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-4">
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">{{ product.name }}</h2>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'dashboard:index' %}">Accueil</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'products:list' %}">Produits</a></li>
+                    <li class="breadcrumb-item active">{{ product.name }}</li>
+                </ol>
+            </nav>
+        </div>
+        <div class="btn-group">
+            <a href="{% url 'products:edit' product.pk %}" class="btn btn-warning">
+                <i class="bi bi-pencil me-2"></i>Modifier
+            </a>
+            <a href="{% url 'products:delete' product.pk %}" class="btn btn-danger">
+                <i class="bi bi-trash me-2"></i>Supprimer
+            </a>
+        </div>
+    </div>
+    
+    <div class="row">
+        <!-- Image et infos de base -->
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body text-center p-4">
+                    {% if product.image %}
+                    <img src="{{ product.image.url }}" alt="{{ product.name }}" class="img-fluid rounded mb-3" style="max-height: 300px;">
+                    {% else %}
+                    <div class="bg-light rounded d-flex align-items-center justify-content-center mb-3" style="height: 300px;">
+                        <i class="bi bi-box text-muted" style="font-size: 5rem;"></i>
+                    </div>
+                    {% endif %}
+                    
+                    <h4 class="mb-1">{{ product.name }}</h4>
+                    <p class="text-muted mb-2">SKU: <code>{{ product.sku }}</code></p>
+                    
+                    {% if product.barcode %}
+                    <p class="text-muted mb-2">Code-barres: {{ product.barcode }}</p>
+                    {% endif %}
+                    
+                    <span class="badge bg-{% if product.status == 'ACTIVE' %}success{% elif product.status == 'INACTIVE' %}secondary{% else %}warning{% endif %} fs-6 mb-2">
+                        {{ product.get_status_display }}
+                    </span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Détails -->
+        <div class="col-lg-8">
+            <!-- Prix -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-transparent">
+                    <h6 class="mb-0"><i class="bi bi-cash-stack me-2"></i>Prix</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4 text-center border-end">
+                            <p class="text-muted mb-1">Prix d'achat</p>
+                            <h5 class="text-primary">{{ product.cost_price|fcfa }}</h5>
+                        </div>
+                        <div class="col-md-4 text-center border-end">
+                            <p class="text-muted mb-1">Prix de vente</p>
+                            <h5 class="text-success">{{ product.selling_price|fcfa }}</h5>
+                        </div>
+                        <div class="col-md-4 text-center">
+                            <p class="text-muted mb-1">Marge</p>
+                            <h5 class="text-info">{{ product.margin|fcfa }}</h5>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Stock -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-transparent">
+                    <h6 class="mb-0"><i class="bi bi-boxes me-2"></i>Stock</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3 text-center">
+                            <p class="text-muted mb-1">Stock actuel</p>
+                            <h5 class="{% if product.is_out_of_stock %}text-danger{% elif product.is_low_stock %}text-warning{% else %}text-success{% endif %}">
+                                {{ product.current_stock }}
+                            </h5>
+                        </div>
+                        <div class="col-md-3 text-center">
+                            <p class="text-muted mb-1">Stock minimum</p>
+                            <h5>{{ product.min_stock }}</h5>
+                        </div>
+                        <div class="col-md-3 text-center">
+                            <p class="text-muted mb-1">Stock maximum</p>
+                            <h5>{{ product.max_stock }}</h5>
+                        </div>
+                        <div class="col-md-3 text-center">
+                            <p class="text-muted mb-1">Valeur stock</p>
+                            <h5>{{ product.stock_value|fcfa }}</h5>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Informations -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-transparent">
+                    <h6 class="mb-0"><i class="bi bi-info-circle me-2"></i>Informations</h6>
+                </div>
+                <div class="card-body">
+                    <dl class="row mb-0">
+                        <dt class="col-sm-4">Catégorie</dt>
+                        <dd class="col-sm-8">{{ product.category.name|default:"Non définie" }}</dd>
+                        
+                        <dt class="col-sm-4">Marque</dt>
+                        <dd class="col-sm-8">{{ product.brand.name|default:"Non définie" }}</dd>
+                        
+                        <dt class="col-sm-4">Unité</dt>
+                        <dd class="col-sm-8">{{ product.unit.name|default:"Non définie" }} ({{ product.unit.symbol|default:"" }})</dd>
+                        
+                        <dt class="col-sm-4">TVA</dt>
+                        <dd class="col-sm-8">{{ product.get_tax_rate_display }}</dd>
+                        
+                        {% if product.description %}
+                        <dt class="col-sm-4">Description</dt>
+                        <dd class="col-sm-8">{{ product.description|linebreaks }}</dd>
+                        {% endif %}
+                        
+                        <dt class="col-sm-4">Date de création</dt>
+                        <dd class="col-sm-8">{{ product.created_at|date:"d/m/Y H:i" }}</dd>
+                        
+                        <dt class="col-sm-4">Dernière modification</dt>
+                        <dd class="col-sm-8">{{ product.updated_at|date:"d/m/Y H:i" }}</dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

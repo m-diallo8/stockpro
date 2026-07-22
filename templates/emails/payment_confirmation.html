@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f8fafc; margin: 0; padding: 0; }
+        .container { max-width: 600px; margin: 20px auto; background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .header { background: #10b981; color: #fff; padding: 30px; text-align: center; }
+        .header h1 { margin: 0; font-size: 24px; }
+        .content { padding: 30px; }
+        .footer { background: #f1f5f9; padding: 15px; text-align: center; font-size: 12px; color: #64748b; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>✅ Paiement Confirmé</h1>
+        </div>
+        <div class="content">
+            <p>Bonjour {{ customer.full_name }},</p>
+            <p>Nous avons bien reçu votre paiement de <strong>{{ payment.amount|floatformat:0 }} FCFA</strong> pour la vente <strong>{{ sale.sale_number }}</strong>.</p>
+            <p>Mode de paiement : <strong>{{ payment.get_payment_method_display }}</strong></p>
+            <p>Date : <strong>{{ payment.payment_date|date:"d/m/Y H:i" }}</strong></p>
+            <p style="margin-top:20px;">Merci de votre confiance !</p>
+        </div>
+        <div class="footer">
+            STOCKPRO - Cet email a été envoyé automatiquement.
+        </div>
+    </div>
+</body>
+</html>

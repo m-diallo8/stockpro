@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f8fafc; margin: 0; padding: 0; }
+        .container { max-width: 600px; margin: 20px auto; background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .header { background: #f59e0b; color: #fff; padding: 30px; text-align: center; }
+        .content { padding: 30px; }
+        .footer { background: #f1f5f9; padding: 15px; text-align: center; font-size: 12px; color: #64748b; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>⚠️ Relance de Paiement</h1>
+        </div>
+        <div class="content">
+            <p>Bonjour {{ customer.full_name }},</p>
+            <p>Nous vous rappelons que la facture <strong>{{ invoice.invoice_number }}</strong> d'un montant de <strong>{{ invoice.total_amount|floatformat:0 }} FCFA</strong> reste impayée.</p>
+            <p>Date d'échéance : <strong>{{ invoice.due_date|date:"d/m/Y" }}</strong></p>
+            <p>Nous vous remercions de bien vouloir régulariser votre situation dans les plus brefs délais.</p>
+            <p>Cordialement,<br>L'équipe STOCKPRO</p>
+        </div>
+        <div class="footer">
+            STOCKPRO - Cet email a été envoyé automatiquement.
+        </div>
+    </div>
+</body>
+</html>
